@@ -1,8 +1,8 @@
 package ifpr.edu.br.mooc.catalogo;
 
 import ifpr.edu.br.mooc.IntegrationTest;
-import ifpr.edu.br.mooc.entity.User;
-import ifpr.edu.br.mooc.entity.enums.UserRole;
+import ifpr.edu.br.mooc.usuarios.User;
+import ifpr.edu.br.mooc.usuarios.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;

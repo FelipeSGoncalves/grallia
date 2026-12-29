@@ -10,7 +10,7 @@ import ifpr.edu.br.mooc.catalogo.repository.*;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
 import ifpr.edu.br.mooc.exceptions.base.UnauthorizedException;
-import ifpr.edu.br.mooc.security.CurrentUserService;
+import ifpr.edu.br.mooc.usuarios.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

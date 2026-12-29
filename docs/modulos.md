@@ -7,7 +7,7 @@ O backend é uma única aplicação, com um único banco, e está sendo dividido
 | `certificados` | Solicitação, assinatura, PDF e verificação | `aprendizagem`, `catalogo`, `usuarios` | Pronto |
 | `aprendizagem` | Inscrição, progresso e conclusão | `catalogo`, `usuarios` | Pronto |
 | `catalogo` | Cursos, aulas, áreas e campi | `usuarios` | Pronto |
-| `usuarios` | Contas, login e perfis | Nenhum | A fazer |
+| `usuarios` | Contas, login, perfis e segurança das rotas | Nenhum | Pronto |
 | `notificacoes` | E-mails | Só reage a eventos | A fazer |
 
 ## Regras
@@ -26,6 +26,12 @@ O teste `ModulesTest` confere as regras com o [Spring Modulith](https://docs.spr
 - **Na lista por popularidade**, `aprendizagem` informa o número de inscritos, e `CourseService` ordena os cursos na memória. Isso serve para centenas de cursos. Com milhares, vale guardar o número de inscritos na tabela `curso`.
 
 Os outros módulos consultam os cursos por `CourseLookup`. Só `catalogo` altera um curso.
+
+## Quem está usando a plataforma
+
+- **Para saber quem fez a requisição**, os outros módulos usam `CurrentUserService`.
+- **Para consultar uma conta**, usam `UserLookup`. Só `usuarios` altera uma conta.
+- **Ao criar uma rota pública**, inclua o endereço em `SecurityConfig`, em `usuarios`. Sem isso, a rota exige login.
 
 O `ModulesTest` não enxerga consultas SQL. Um módulo não deve ler a tabela de outro em uma consulta nativa.
 

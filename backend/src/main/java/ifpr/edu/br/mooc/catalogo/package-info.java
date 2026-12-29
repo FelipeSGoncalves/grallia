@@ -3,7 +3,7 @@
  * <p>
  * Só as classes deste pacote podem ser usadas por outros módulos. Regras em docs/modulos.md.
  */
-@ApplicationModule(displayName = "Catálogo", allowedDependencies = {})
+@ApplicationModule(displayName = "Catálogo", allowedDependencies = "usuarios")
 package ifpr.edu.br.mooc.catalogo;
 
 import org.springframework.modulith.ApplicationModule;

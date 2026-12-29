@@ -2,11 +2,11 @@ package ifpr.edu.br.mooc;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import ifpr.edu.br.mooc.entity.User;
-import ifpr.edu.br.mooc.entity.enums.UserRole;
-import ifpr.edu.br.mooc.repository.UserRepository;
-import ifpr.edu.br.mooc.security.AuthCookieService;
-import ifpr.edu.br.mooc.security.JwtUtils;
+import ifpr.edu.br.mooc.usuarios.User;
+import ifpr.edu.br.mooc.usuarios.UserRole;
+import ifpr.edu.br.mooc.usuarios.repository.UserRepository;
+import ifpr.edu.br.mooc.usuarios.security.AuthCookieService;
+import ifpr.edu.br.mooc.usuarios.security.JwtUtils;
 import jakarta.servlet.http.Cookie;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;

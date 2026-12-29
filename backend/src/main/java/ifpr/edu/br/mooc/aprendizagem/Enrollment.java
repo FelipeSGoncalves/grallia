@@ -1,7 +1,7 @@
 package ifpr.edu.br.mooc.aprendizagem;
 
 import ifpr.edu.br.mooc.catalogo.Course;
-import ifpr.edu.br.mooc.entity.User;
+import ifpr.edu.br.mooc.usuarios.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

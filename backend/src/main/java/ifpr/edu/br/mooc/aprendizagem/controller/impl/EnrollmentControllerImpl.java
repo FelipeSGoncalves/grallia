@@ -11,7 +11,7 @@ import ifpr.edu.br.mooc.aprendizagem.repository.MyCourseSpecification;
 import ifpr.edu.br.mooc.aprendizagem.service.EnrollmentService;
 import ifpr.edu.br.mooc.aprendizagem.service.LessonProgressService;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
-import ifpr.edu.br.mooc.security.CurrentUserService;
+import ifpr.edu.br.mooc.usuarios.CurrentUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
