@@ -2,7 +2,7 @@ package ifpr.edu.br.mooc.usuarios.service;
 
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.ServiceUnavailableException;
-import ifpr.edu.br.mooc.service.EmailService;
+import ifpr.edu.br.mooc.usuarios.PasswordResetMailer;
 import ifpr.edu.br.mooc.usuarios.User;
 import ifpr.edu.br.mooc.usuarios.entity.PasswordReset;
 import ifpr.edu.br.mooc.usuarios.repository.PasswordResetRepository;
@@ -16,7 +16,6 @@ import org.springframework.core.task.TaskExecutor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.util.HtmlUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -37,7 +36,7 @@ public class PasswordResetService {
     private final UserRepository userRepository;
     private final PasswordResetRepository passwordResetRepository;
     private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
+    private final PasswordResetMailer mailer;
     private final PasswordResetAttemptService attemptService;
     private final LoginAttemptService loginAttemptService;
     private final TaskExecutor applicationTaskExecutor;
@@ -46,15 +45,12 @@ public class PasswordResetService {
     @Value("${frontend.base-url}")
     private String frontendBaseUrl;
 
-    @Value("${brand.name}")
-    private String brandName;
-
     /**
      * A busca e o envio acontecem depois da resposta. Assim, nem o conteúdo nem o tempo
      * dela revelam se o e-mail tem conta.
      */
     public void request(String email, String clientIp) {
-        if (!emailService.isEnabled()) {
+        if (!mailer.isEnabled()) {
             throw new ServiceUnavailableException(
                     "A recuperação de senha por e-mail não está ativada. Fale com o administrador da plataforma.");
         }
@@ -86,8 +82,7 @@ public class PasswordResetService {
 
             // Depois do "#", o código não vai para o servidor do site nem para os logs dele
             String link = frontendBaseUrl + "/auth/nova-senha#" + token;
-            emailService.send(user.getEmail(), "Crie uma nova senha na " + brandName,
-                    textBody(user.getEmail(), link), htmlBody(user.getEmail(), link));
+            mailer.sendLink(user.getEmail(), link, VALIDITY);
             log.info("Password reset link sent to user id: {}", user.getId());
         } catch (RuntimeException e) {
             log.error("Failed to send password reset link to user id: {}. {}", user.getId(), e.getMessage());
@@ -111,40 +106,5 @@ public class PasswordResetService {
 
     private static BadRequestException invalidLink() {
         return new BadRequestException("Este link não vale mais. Peça um novo e use o e-mail mais recente.");
-    }
-
-    // O nome do usuário fica fora do e-mail: qualquer pessoa pode cadastrar o endereço de outra com um texto no nome
-    private String textBody(String email, String link) {
-        return """
-                Olá!
-
-                Recebemos um pedido para criar uma nova senha para a conta %s na %s.
-
-                Abra este link para escolher a nova senha. Ele vale por %d minutos e só funciona uma vez:
-                %s
-
-                Se não foi você, ignore este e-mail. Sua senha continua a mesma.
-                """.formatted(email, brandName, VALIDITY.toMinutes(), link);
-    }
-
-    private String htmlBody(String email, String link) {
-        String brand = HtmlUtils.htmlEscape(brandName, "UTF-8");
-        String url = HtmlUtils.htmlEscape(link, "UTF-8");
-        return """
-                <!DOCTYPE html>
-                <html lang="pt-BR">
-                <body style="margin:0;padding:24px;background:#f5f7fa;font-family:Arial,sans-serif;color:#14233f">
-                  <div style="max-width:480px;margin:0 auto;padding:32px;background:#ffffff;border-radius:8px">
-                    <h1 style="margin:0 0 24px;font-size:22px;color:#0b1730">%s</h1>
-                    <p style="font-size:16px;line-height:1.5">Recebemos um pedido para criar uma nova senha para a conta <strong>%s</strong>.</p>
-                    <p style="margin:28px 0">
-                      <a href="%s" style="display:inline-block;padding:12px 24px;background:#1f5fc4;color:#ffffff;border-radius:6px;font-size:16px;text-decoration:none">Criar nova senha</a>
-                    </p>
-                    <p style="font-size:14px;line-height:1.5;color:#595959">O link vale por %d minutos e só funciona uma vez. Se o botão não abrir, copie este endereço no navegador:<br><span style="word-break:break-all">%s</span></p>
-                    <p style="font-size:14px;line-height:1.5;color:#595959">Se não foi você, ignore este e-mail. Sua senha continua a mesma.</p>
-                  </div>
-                </body>
-                </html>
-                """.formatted(brand, HtmlUtils.htmlEscape(email, "UTF-8"), url, VALIDITY.toMinutes(), url);
     }
 }

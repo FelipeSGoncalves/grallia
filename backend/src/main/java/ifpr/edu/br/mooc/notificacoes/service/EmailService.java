@@ -1,4 +1,4 @@
-package ifpr.edu.br.mooc.service;
+package ifpr.edu.br.mooc.notificacoes.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
