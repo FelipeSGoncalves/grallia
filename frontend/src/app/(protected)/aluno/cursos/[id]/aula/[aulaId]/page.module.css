@@ -1,76 +1,184 @@
-.wrapper {
-  padding: 24px;
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 20px;
+}
+
+.back {
+  color: var(--cor-texto-principal);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.top .progress {
+  flex: 0 0 280px;
+  color: var(--cor-texto-secundario);
 }
 
 .playerLayout {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 24px;
-  margin-top: 24px;
-}
-
-.videoContent {
-  flex: 3; /* Ocupa 3/4 do espaço */
+  align-items: start;
 }
 
 .playerWrapper {
   position: relative;
-  padding-top: 56.25%; /* Proporção 16:9 */
-  background: var(--cor-fundo-video);
-  border-radius: var(--raio-borda-medio);
+  aspect-ratio: 16 / 9;
   overflow: hidden;
+  border-radius: var(--raio-borda-grande);
+  background: var(--cor-fundo-video);
+  color-scheme: light; /* no tema escuro, o quadro do YouTube ganharia um fundo branco ao carregar */
 }
 
 .reactPlayer {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
 }
 
-.lessonHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-  flex-wrap: wrap;
-  gap: 12px;
+.noVideo {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: var(--cor-texto-claro);
+}
+
+.title {
+  margin: 20px 0 0;
+  color: var(--cor-primaria);
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .lessonDescription {
-  margin-top: 8px;
+  max-width: 70ch;
+  margin: 10px 0 0;
   color: var(--cor-texto-secundario);
+  font-size: 17px;
+  line-height: 1.6;
 }
 
-.playlistSidebar {
-  flex: 1; /* Ocupa 1/4 do espaço */
-  background: var(--cor-fundo-suave);
-  padding: 16px;
-  border-radius: var(--raio-borda-medio);
-  max-height: 70vh;
+.lessonActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.next {
+  margin-left: auto;
+}
+
+.hint {
+  margin: 12px 0 0;
+  color: var(--cor-texto-suave);
+}
+
+.playlist {
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-suave);
+  border-radius: var(--raio-borda-grande);
+  background: var(--cor-fundo-card);
+}
+
+.playlist h2 {
+  margin: 0;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--cor-borda-suave);
+  color: var(--cor-primaria);
+  font-size: 18px;
+}
+
+.playlist ol {
+  max-height: min(70vh, 620px);
+  margin: 0;
+  padding: 0;
   overflow-y: auto;
+  list-style: none;
 }
 
 .lessonLink {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 12px;
   align-items: center;
-  width: 100%;
-  color: inherit;
+  min-height: 52px;
+  padding: 8px 18px;
+  color: var(--cor-texto-secundario);
+  line-height: 1.35;
   text-decoration: none;
 }
 
-.checkIcon {
+.lessonLink:hover {
+  background: var(--cor-fundo-suave);
+  color: var(--cor-texto-principal);
+}
+
+.lessonLink[aria-current] {
+  background: var(--cor-destaque-suave);
+  color: var(--cor-texto-principal);
+  font-weight: 600;
+}
+
+.lessonLink :global(.anticon) {
+  font-size: 18px;
+}
+
+.lessonLink time {
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.lessonLink .checkIcon {
   color: var(--cor-sucesso);
-  margin-left: 8px;
 }
 
-.activeLesson {
-  background-color: var(--cor-destaque-suave);
-  font-weight: bold;
-  border-color: var(--cor-destaque-clara) !important;
+@media (max-width: 1099px) {
+  .playerLayout {
+    grid-template-columns: 1fr;
+  }
 }
 
-.navigationButtons {
-    margin-top: 16px;
-    display: flex;
-    justify-content: space-between;
+@media (max-width: 767px) {
+  .top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .top .progress {
+    flex: none;
+  }
+
+  /* O vídeo ocupa a largura toda da tela */
+  .playerWrapper {
+    margin: 0 -16px;
+    border-radius: 0;
+  }
+
+  .lessonActions,
+  .lessonActions a,
+  .lessonActions :global(.ant-btn) {
+    width: 100%;
+  }
+
+  .next {
+    order: -1;
+  }
+
+  .playlist ol {
+    max-height: none;
+  }
 }

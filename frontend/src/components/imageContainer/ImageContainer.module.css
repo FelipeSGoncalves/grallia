@@ -2,7 +2,7 @@
   width: 100%;
   padding: 48px 40px;
   border-radius: var(--raio-borda-extra);
-  background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-clara) 100%);
+  background: linear-gradient(135deg, var(--cor-painel) 0%, var(--cor-painel-claro) 100%);
   border: 1px solid var(--cor-borda-destaque);
   color: var(--cor-texto-claro);
   display: flex;

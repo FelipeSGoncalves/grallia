@@ -1,18 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Row, Col, Input, Select, Card, List, Typography, Spin, Empty, Tag, App } from "antd";
-import { ClockCircleOutlined } from "@ant-design/icons";
+import { Row, Col, Input, Select, Typography, Spin, Empty, App } from "antd";
 import styles from "./CursosPage.module.css";
-import Image from "next/image";
-import Link from "next/link";
 
 import { getCourses, getKnowledgeAreas, Course, KnowledgeArea } from "@/services/courseService";
-import { brand } from "@/lib/brand"; 
+import CourseCard, { CourseGrid } from "@/components/course/CourseCard";
 
 const { Title } = Typography;
 const { Search } = Input;
-const { Meta } = Card;
 
 export default function CursosPage() {
   const { message } = App.useApp(); 
@@ -78,39 +74,14 @@ export default function CursosPage() {
         <div className={styles.spinContainer}>
           <Spin size="large" />
         </div>
+      ) : courses.length === 0 ? (
+        <Empty description="Nenhum curso encontrado." />
       ) : (
-        <List
-          grid={{ gutter: 16, xs: 1, sm: 2, md: 3, lg: 4, xl: 4, xxl: 4 }}
-          dataSource={courses}
-          renderItem={(course) => (
-            <List.Item>
-              <Link href={`/adm/cursos/${course.id}`}>
-                <Card
-                  hoverable
-                  className={styles.courseCard}
-                  cover={
-                    <Image
-                      alt={course.nome}
-                      src={course.miniatura || brand.defaultCover}
-                      width={300}
-                      height={170}
-                      style={{ objectFit: "cover" }}
-                    />
-                  }
-                >
-                  <Tag color="blue" className={styles.areaTag}>
-                    {course.areaConhecimento.nome}
-                  </Tag>
-                  <Meta title={course.nome} />
-                  <div className={styles.cardFooter}>
-                    <ClockCircleOutlined /> {course.cargaHoraria} horas
-                  </div>
-                </Card>
-              </Link>
-            </List.Item>
-          )}
-          locale={{ emptyText: (<Empty description="Nenhum curso encontrado." />), }}
-        />
+        <CourseGrid>
+          {courses.map((course) => (
+            <CourseCard key={course.id} course={course} href={`/adm/cursos/${course.id}`} />
+          ))}
+        </CourseGrid>
       )}
     </div>
   );

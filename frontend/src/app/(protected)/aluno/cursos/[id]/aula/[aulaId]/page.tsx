@@ -1,18 +1,18 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Typography, Button, List, Spin, App, Breadcrumb } from "antd";
-import { CheckCircleOutlined, LeftOutlined, RightOutlined } from "@ant-design/icons";
+import { Button, Spin, App } from "antd";
+import { ArrowLeftOutlined, CheckCircleFilled, CheckCircleOutlined, LeftOutlined, PlayCircleOutlined, RightOutlined } from "@ant-design/icons";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import VideoPlayer from "@/components/player/VideoPlayer"; 
+import ProgressBar from "@/components/course/ProgressBar";
+import { formatDuration } from "@/lib/formatDuration";
+import { saveLastCourse } from "@/lib/lastCourse";
 import styles from "./page.module.css";
 import { ApiError } from "@/services/api";
 import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService"; 
 import { markLessonProgress, sendWatchTime, getLessonDetails, LessonDetails } from "@/services/lessonService"; 
-
-const { Title, Paragraph, Text } = Typography;
 
 const REPORT_INTERVAL_MS = 15000;
 // Ao chegar aos 80%, envia logo para a aula concluir sem espera
@@ -32,6 +32,7 @@ export default function AulaPage() {
   const totalDurationRef = useRef(0);
   const lastReportAtRef = useRef(0);
   const activeLessonRef = useRef("");
+  const listRef = useRef<HTMLOListElement>(null);
   
   const params = useParams();
   const router = useRouter();
@@ -71,6 +72,7 @@ export default function AulaPage() {
         }
         
         setCourse(courseData);
+        saveLastCourse(courseData.id);
         setCurrentLesson(completeLessonData);
       } catch (error) {
         console.error("Erro ao carregar dados da aula:", error);
@@ -83,6 +85,13 @@ export default function AulaPage() {
     
     fetchData();
   }, [aulaId, courseId, message, router]);
+
+  // Em cursos longos, a lista já abre na aula atual. scrollIntoView moveria também a página
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (list && active) list.scrollTop = active.offsetTop - list.offsetTop - list.clientHeight / 3;
+  }, [currentLesson?.id]);
 
   const updateLessonStatus = (lessonId: number, concluido: boolean) => {
     setCurrentLesson(prev => prev?.id === lessonId ? { ...prev, concluido } : prev);
@@ -186,7 +195,7 @@ export default function AulaPage() {
   };
 
   if (loading || !course || !currentLesson) {
-    return <div className={styles.wrapper}><Spin size="large" /></div>;
+    return <div className={styles.loading}><Spin size="large" /></div>;
   }
   
   const isButtonDisabled = !canMarkAsComplete && !currentLesson.concluido;
@@ -194,15 +203,18 @@ export default function AulaPage() {
   const prevLesson = currentIndex > 0 ? course.aulas[currentIndex - 1] : null;
   const nextLesson = currentIndex < course.aulas.length - 1 ? course.aulas[currentIndex + 1] : null;
 
+  const completed = course.aulas.filter(aula => aula.concluido).length;
+  const lessonLink = (lesson: LessonSummary) => `/aluno/cursos/${course.id}/aula/${lesson.id}`;
+
   return (
-    <div className={styles.wrapper}>
-      <Breadcrumb
-        items={[
-          { title: <Link href="/aluno/cursos">Catálogo de Cursos</Link> },
-          { title: <Link href={`/aluno/cursos/${course.id}`}>{course.nome}</Link> },
-          { title: currentLesson.titulo },
-        ]}
-      />
+    <div>
+      <div className={styles.top}>
+        <Link href={`/aluno/cursos/${course.id}`} className={styles.back}>
+          <ArrowLeftOutlined /> {course.nome}
+        </Link>
+        <ProgressBar className={styles.progress} done={completed} total={course.aulas.length} />
+      </div>
+
       <div className={styles.playerLayout}>
         <div className={styles.videoContent}>
           <div className={styles.playerWrapper}>
@@ -226,16 +238,23 @@ export default function AulaPage() {
                 onEnded={handleEnded}
               />
             ) : (
-              <div className={styles.noVideo}>
-                  <Text>Vídeo não disponível para esta aula.</Text>
-              </div>
+              <p className={styles.noVideo}>Vídeo não disponível para esta aula.</p>
             )}
           </div>
-          <header className={styles.lessonHeader}>
-            <Title level={3}>{currentLesson.titulo}</Title>
+
+          <h1 className={styles.title}>{currentLesson.titulo}</h1>
+          <p className={styles.lessonDescription}>{currentLesson.descricao}</p>
+
+          <div className={styles.lessonActions}>
+            {prevLesson && (
+              <Link href={lessonLink(prevLesson)}>
+                <Button size="large" icon={<LeftOutlined />}>Aula anterior</Button>
+              </Link>
+            )}
             {course.inscricaoInfo?.estaInscrito && (
               <Button
-                type={currentLesson.concluido ? "default" : "primary"}
+                size="large"
+                type={currentLesson.concluido || isButtonDisabled ? "default" : "primary"}
                 icon={<CheckCircleOutlined />}
                 onClick={handleMarkAsComplete}
                 disabled={isButtonDisabled}
@@ -243,36 +262,38 @@ export default function AulaPage() {
                 {currentLesson.concluido ? "Desmarcar como concluída" : "Marcar como concluída"}
               </Button>
             )}
-          </header>
-          <Paragraph className={styles.lessonDescription}>
-            {currentLesson.descricao}
-          </Paragraph>
-        </div>
-        <aside className={styles.playlistSidebar}>
-          <Title level={4}>Aulas do Curso</Title>
-          <List
-            dataSource={course.aulas}
-            renderItem={(item: LessonSummary) => (
-              <List.Item className={item.id === currentLesson.id ? styles.activeLesson : ''}>
-                <Link href={`/aluno/cursos/${course?.id}/aula/${item.id}`} className={styles.lessonLink}>
-                  <Text>{item.ordemAula}. {item.titulo}</Text>
-                  {item.concluido && <CheckCircleOutlined className={styles.checkIcon} />}
-                </Link>
-              </List.Item>
-            )}
-          />
-          <div className={styles.navigationButtons}>
-            {prevLesson && (
-              <Link href={`/aluno/cursos/${course?.id}/aula/${prevLesson.id}`}>
-                <Button icon={<LeftOutlined />}>Aula Anterior</Button>
-              </Link>
-            )}
             {nextLesson && (
-              <Link href={`/aluno/cursos/${course?.id}/aula/${nextLesson.id}`}>
-                <Button icon={<RightOutlined />}>Próxima Aula</Button>
+              <Link href={lessonLink(nextLesson)} className={styles.next}>
+                <Button size="large" type={currentLesson.concluido ? "primary" : "default"} icon={<RightOutlined />} iconPosition="end">
+                  Próxima aula
+                </Button>
               </Link>
             )}
           </div>
+          {isButtonDisabled && (
+            <p className={styles.hint}>A aula é concluída sozinha quando você assiste a 80% do vídeo.</p>
+          )}
+        </div>
+
+        <aside className={styles.playlist}>
+          <h2>Aulas do curso</h2>
+          <ol ref={listRef}>
+            {course.aulas.map((lesson) => (
+              <li key={lesson.id}>
+                <Link
+                  href={lessonLink(lesson)}
+                  className={styles.lessonLink}
+                  aria-current={lesson.id === currentLesson.id ? "page" : undefined}
+                >
+                  {lesson.concluido
+                    ? <CheckCircleFilled className={styles.checkIcon} aria-label="Concluída" />
+                    : <PlayCircleOutlined aria-hidden="true" />}
+                  <span>{lesson.ordemAula}. {lesson.titulo}</span>
+                  {lesson.duracaoSegundos ? <time>{formatDuration(lesson.duracaoSegundos)}</time> : null}
+                </Link>
+              </li>
+            ))}
+          </ol>
         </aside>
       </div>
     </div>

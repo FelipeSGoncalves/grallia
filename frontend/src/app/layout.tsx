@@ -1,10 +1,10 @@
 "use client";
 
-import { ConfigProvider, App } from "antd";
 import AntdRegistry from "@/lib/antd-registry";
-import { theme } from "@/lib/antd-theme";
+import { VisualProvider, visualScript } from "@/lib/visual";
 import { brand } from "@/lib/brand";
 import { AuthProvider } from "@/hooks/useAuth";
+import VisualSwitcher from "@/components/visual/VisualSwitcher";
 import "./global.css";
 
 export default function RootLayout({
@@ -13,21 +13,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR">
+    // O script abaixo muda os atributos do <html> antes de o React assumir a página
+    <html lang="pt-BR" data-visual="sobria" data-tema="claro" suppressHydrationWarning>
       <head>
         <title>{brand.name}</title>
         <meta name="description" content={brand.description} />
         <link rel="icon" type="image/png" href={brand.symbol} />
+        <script dangerouslySetInnerHTML={{ __html: visualScript }} />
       </head>
       <body>
         <AntdRegistry>
-          <App>
-            <ConfigProvider theme={theme}>
-              <AuthProvider>
-                {children}
-              </AuthProvider>
-            </ConfigProvider>
-          </App>
+          <VisualProvider>
+            <AuthProvider>
+              {children}
+            </AuthProvider>
+            <VisualSwitcher />
+          </VisualProvider>
         </AntdRegistry>
       </body>
     </html>

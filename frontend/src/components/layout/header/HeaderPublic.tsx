@@ -7,17 +7,42 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import styles from "./HeaderPublic.module.css";
 import BrandLogo from "@/components/brand/BrandLogo";
+import ThemeToggle from "@/components/visual/ThemeToggle";
+import { useAuth } from "@/hooks/useAuth";
+
+const menuItems = [
+  { key: "/catalogo", label: "Cursos" },
+  { key: "/verificar-certificado", label: "Verificar certificado" },
+];
 
 export default function HeaderPublic() {
   const pathname = usePathname();
+  const { user } = useAuth();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const menuItems = [
-    { key: "/catalogo", label: "Cursos" },
-    { key: "/verificar-certificado", label: "Verificar Certificado" },
-  ];
-
   const selectedKey = menuItems.find(item => pathname.startsWith(item.key))?.key;
+  const closeDrawer = () => setIsDrawerOpen(false);
+
+  const renderAccount = (inDrawer: boolean) => {
+    const size = inDrawer ? "large" : "middle";
+    if (user) {
+      return (
+        <Link href={user.role === "ADMIN" ? "/adm/dashboard" : "/aluno/dashboard"} onClick={closeDrawer}>
+          <Button type="primary" block={inDrawer} size={size}>Meu painel</Button>
+        </Link>
+      );
+    }
+    return (
+      <>
+        <Link href="/auth/login" onClick={closeDrawer}>
+          <Button type={inDrawer ? "default" : "text"} className={inDrawer ? undefined : styles.loginButton} block={inDrawer} size={size}>Entrar</Button>
+        </Link>
+        <Link href="/auth/cadastro" onClick={closeDrawer}>
+          <Button type="primary" block={inDrawer} size={size}>Criar conta</Button>
+        </Link>
+      </>
+    );
+  };
 
   return (
     <Layout.Header className={styles.header}>
@@ -34,31 +59,23 @@ export default function HeaderPublic() {
           ))}
         </nav>
 
-        <div className={styles.buttonGroup}>
-          <Link href="/auth/login">
-            <Button type="text" className={styles.loginButton} style={{ color: 'var(--cor-texto-claro)' }}>Entrar</Button>
-          </Link>
-          <Link href="/auth/cadastro">
-            <Button type="primary" className={styles.registerButton}>Cadastrar</Button>
-          </Link>
+        <div className={styles.actions}>
+          <ThemeToggle className={styles.iconButton} />
+          <div className={styles.buttonGroup}>{renderAccount(false)}</div>
+          <button type="button" className={`${styles.iconButton} ${styles.mobileToggle}`} onClick={() => setIsDrawerOpen(true)} aria-label="Abrir menu">
+            <MenuOutlined />
+          </button>
         </div>
 
-        <button type="button" className={styles.mobileToggle} onClick={() => setIsDrawerOpen(true)} aria-label="Abrir menu">
-          <MenuOutlined />
-        </button>
-
-        <Drawer placement="right" onClose={() => setIsDrawerOpen(false)} open={isDrawerOpen} className={styles.drawer}>
+        <Drawer title="Menu" placement="right" width="min(320px, 85vw)" onClose={closeDrawer} open={isDrawerOpen}>
           <nav className={styles.drawerNav}>
             {menuItems.map(item => (
-              <Link key={item.key} href={item.key} className={styles.drawerLink} onClick={() => setIsDrawerOpen(false)}>
+              <Link key={item.key} href={item.key} className={styles.drawerLink} onClick={closeDrawer}>
                 {item.label}
               </Link>
             ))}
           </nav>
-          <div className={styles.drawerButtons}>
-            <Link href="/auth/login" className={styles.fullWidthLink}><Button block size="large">Entrar</Button></Link>
-            <Link href="/auth/cadastro" className={styles.fullWidthLink}><Button type="primary" block size="large">Cadastrar</Button></Link>
-          </div>
+          <div className={styles.drawerButtons}>{renderAccount(true)}</div>
         </Drawer>
       </div>
     </Layout.Header>

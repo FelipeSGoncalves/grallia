@@ -1,0 +1,61 @@
+.explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 12px;
+}
+
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-borda-pilula);
+  background: var(--cor-fundo-card);
+  color: var(--area-texto, var(--cor-texto-principal));
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--cor-destaque);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--cor-botao);
+  background: var(--cor-botao);
+  color: var(--cor-botao-texto);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+}
+
+@media (max-width: 575px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  /* As áreas rolam para o lado em vez de empurrar os cursos para baixo */
+  .areas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 2px 16px;
+    scrollbar-width: none;
+  }
+}

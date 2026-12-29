@@ -20,32 +20,6 @@
   color: var(--cor-texto-principal);
 }
 
-.courseCard {
-  transition: all 0.3s ease;
-  border: 1px solid var(--cor-borda-suave);
-}
-
-.courseCard:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--sombra-padrao);
-}
-
-.courseCard .ant-card-body {
-  padding: 16px;
-}
-
-.areaTag {
-  margin-bottom: 12px;
-}
-
-.cardFooter {
-  margin-top: 16px;
-  color: var(--cor-texto-suave);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .spinContainer {
   display: flex;
   justify-content: center;

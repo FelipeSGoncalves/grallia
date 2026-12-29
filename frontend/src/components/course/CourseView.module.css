@@ -1,0 +1,129 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.container h1,
+.container h2 {
+  margin: 0;
+  color: var(--cor-primaria);
+  font-weight: 700;
+}
+
+.container h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.12;
+}
+
+.container h2 {
+  margin-bottom: 14px;
+  font-size: 24px;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 48px;
+  align-items: start;
+}
+
+.description {
+  max-width: 65ch;
+  margin: 16px 0 0;
+  color: var(--cor-texto-secundario);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 36px;
+  margin: 28px 0 0;
+}
+
+.facts dt {
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.side {
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-suave);
+  border-radius: var(--raio-borda-extra);
+  background: var(--cor-fundo-card);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.actions :global(.ant-btn) {
+  width: 100%;
+}
+
+.lessons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-suave);
+  border-radius: var(--raio-borda-grande);
+  background: var(--cor-fundo-card);
+}
+
+.lessons li + li {
+  border-top: 1px solid var(--cor-borda-suave);
+}
+
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 18px;
+  color: var(--cor-texto-principal);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+a.lesson:hover {
+  background: var(--cor-fundo-suave);
+  color: var(--cor-texto-principal);
+}
+
+.lessonIcon {
+  color: var(--cor-texto-suave);
+  font-size: 20px;
+}
+
+.lessonTitle {
+  flex: 1;
+}
+
+.lessonTime {
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lessonIcon .done {
+  color: var(--cor-sucesso);
+}
+
+@media (max-width: 991px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}

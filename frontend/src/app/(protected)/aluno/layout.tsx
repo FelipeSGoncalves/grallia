@@ -1,29 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import SidebarAluno from "@/components/layout/sidebar/SidebarAluno";
-import styles from "../ProtectedLayout.module.css";
+import { AppstoreOutlined, HomeOutlined, PlayCircleOutlined, SafetyCertificateOutlined, UserOutlined } from "@ant-design/icons";
+
+import AppShell, { NavItem } from "@/components/layout/shell/AppShell";
+
+const navItems: NavItem[] = [
+  { name: "Início", Icon: HomeOutlined, path: "/aluno/dashboard" },
+  { name: "Catálogo de cursos", shortName: "Cursos", Icon: AppstoreOutlined, path: "/aluno/cursos" },
+  { name: "Meus cursos", Icon: PlayCircleOutlined, path: "/aluno/meus-cursos" },
+  { name: "Certificados", Icon: SafetyCertificateOutlined, path: "/aluno/certificados" },
+  { name: "Perfil", Icon: UserOutlined, path: "/aluno/perfil" },
+];
 
 export default function AlunoLayout({ children }: { children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    const isMobile = window.innerWidth < 992;
-    if (isMobile) {
-      setCollapsed(true);
-    }
-  }, []);
-  
-
-  return (
-    <div className={styles.container}>
-      <SidebarAluno
-        collapsed={collapsed}
-        setCollapsed={setCollapsed}
-      />
-      <main className={styles.mainContent}>
-        {children}
-      </main>
-    </div>
-  );
+  return <AppShell navItems={navItems}>{children}</AppShell>;
 }

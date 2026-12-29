@@ -11,7 +11,7 @@ type BrandLogoProps = {
 export default function BrandLogo({ priority }: BrandLogoProps) {
   return (
     <span className={styles.logo}>
-      <Image src={brand.symbol} alt="" width={44} height={44} priority={priority} />
+      <Image src={brand.symbol} alt="" width={40} height={40} priority={priority} />
       <span className={styles.name}>{brand.name}</span>
     </span>
   );
