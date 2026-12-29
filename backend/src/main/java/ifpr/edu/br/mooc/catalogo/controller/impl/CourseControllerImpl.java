@@ -5,7 +5,7 @@ import ifpr.edu.br.mooc.catalogo.dto.*;
 import ifpr.edu.br.mooc.catalogo.service.CourseService;
 import ifpr.edu.br.mooc.catalogo.service.LessonService;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
-import ifpr.edu.br.mooc.security.CurrentUserService;
+import ifpr.edu.br.mooc.usuarios.CurrentUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;

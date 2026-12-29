@@ -11,7 +11,7 @@ import ifpr.edu.br.mooc.certificados.repository.CertificateRequestRepository;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.ForbiddenException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.security.CurrentUserService;
+import ifpr.edu.br.mooc.usuarios.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

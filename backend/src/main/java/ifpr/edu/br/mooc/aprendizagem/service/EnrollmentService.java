@@ -11,10 +11,10 @@ import ifpr.edu.br.mooc.aprendizagem.repository.MyCourseSpecification;
 import ifpr.edu.br.mooc.catalogo.Course;
 import ifpr.edu.br.mooc.catalogo.CourseLookup;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
-import ifpr.edu.br.mooc.entity.User;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.exceptions.user.UserNotActiveException;
-import ifpr.edu.br.mooc.repository.UserRepository;
+import ifpr.edu.br.mooc.usuarios.User;
+import ifpr.edu.br.mooc.usuarios.UserLookup;
+import ifpr.edu.br.mooc.usuarios.UserNotActiveException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,7 +30,7 @@ public class EnrollmentService {
 
     private final CourseLookup courseLookup;
     private final EnrollmentRepository enrollmentRepository;
-    private final UserRepository userRepository;
+    private final UserLookup userLookup;
     private final EnrollmentMapper mapper;
 
     @Transactional
@@ -41,7 +41,7 @@ public class EnrollmentService {
         if (!course.getVisible())
             throw new NotFoundException("Curso não encontrado.");
 
-        User user = userRepository.findById(userId).orElseThrow(
+        User user = userLookup.findUser(userId).orElseThrow(
                 () -> new NotFoundException("Usuário não encontrado."));
 
         if (!user.getActive())

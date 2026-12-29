@@ -7,7 +7,7 @@ import ifpr.edu.br.mooc.certificados.repository.CompletedCoursesSpecification;
 import ifpr.edu.br.mooc.certificados.service.CompletedCoursesService;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
-import ifpr.edu.br.mooc.security.CurrentUserService;
+import ifpr.edu.br.mooc.usuarios.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;

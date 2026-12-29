@@ -1,0 +1,33 @@
+package ifpr.edu.br.mooc.usuarios.mapper;
+
+import ifpr.edu.br.mooc.usuarios.User;
+import ifpr.edu.br.mooc.usuarios.dto.CreateUserRequest;
+import ifpr.edu.br.mooc.usuarios.dto.UpdateUserRequest;
+import ifpr.edu.br.mooc.usuarios.dto.UserListResponse;
+import ifpr.edu.br.mooc.usuarios.dto.UserResponse;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingConstants;
+import org.mapstruct.MappingTarget;
+
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+public interface UserMapper {
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "active", constant = "true")
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "password", ignore = true) // Password will be encoded in service
+    User toEntity(CreateUserRequest request);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "userRole", ignore = true)
+    @Mapping(target = "active", ignore = true)
+    void updateEntityFromDto(UpdateUserRequest dto, @MappingTarget User user);
+
+    UserListResponse toListResponse(User user);
+
+    @Mapping(target = "role", source = "userRole")
+    UserResponse toResponse(User user);
+}
