@@ -89,6 +89,10 @@ class PasswordResetFlowTest extends IntegrationTest {
         assertEquals("Grallia <plataforma@teste.com>", message.getFrom()[0].toString());
         assertEquals(student.getEmail(), message.getAllRecipients()[0].toString());
         assertEquals("Crie uma nova senha na Grallia", message.getSubject());
+        String body = bodyOf(message);
+        assertTrue(body.contains("para a conta " + student.getEmail() + " na Grallia"), body);
+        assertTrue(body.contains("<strong>" + student.getEmail() + "</strong>"), body);
+        assertTrue(body.contains("vale por 30 minutos"), body);
     }
 
     @Test
@@ -159,11 +163,14 @@ class PasswordResetFlowTest extends IntegrationTest {
     }
 
     private String requestToken(String email) throws Exception {
-        String body = GreenMailUtil.getWholeMessage(requestMail(email))
-                .replace("=\r\n", "").replace("=3D", "=");
+        String body = bodyOf(requestMail(email));
         Matcher matcher = LINK.matcher(body);
         assertTrue(matcher.find(), "o e-mail deve trazer o link: " + body);
         return matcher.group(1);
+    }
+
+    private String bodyOf(MimeMessage message) {
+        return GreenMailUtil.getWholeMessage(message).replace("=\r\n", "").replace("=3D", "=");
     }
 
     private MimeMessage requestMail(String email) throws Exception {

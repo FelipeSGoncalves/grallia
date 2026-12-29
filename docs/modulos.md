@@ -1,22 +1,22 @@
 # Módulos do backend
 
-O backend é uma única aplicação, com um único banco, e está sendo dividido em módulos por assunto. Cada módulo é um pacote em `ifpr.edu.br.mooc`, com `@ApplicationModule` no `package-info.java`. A divisão é feita um módulo por vez. O que ainda não foi dividido continua nos pacotes por tipo (`controller`, `service`, `repository`...).
+O backend é uma única aplicação, com um único banco, dividida em módulos por assunto. Cada módulo é um pacote em `ifpr.edu.br.mooc`, com `@ApplicationModule` no `package-info.java`. Fora dos módulos fica só o que serve a todos: a paginação (`dto/pageable`), os erros (`exceptions`) e a leitura do JSON (`config`).
 
-| Módulo | Responsável por | Pode usar | Estado |
-|---|---|---|---|
-| `certificados` | Solicitação, assinatura, PDF e verificação | `aprendizagem`, `catalogo`, `usuarios` | Pronto |
-| `aprendizagem` | Inscrição, progresso e conclusão | `catalogo`, `usuarios` | Pronto |
-| `catalogo` | Cursos, aulas, áreas e campi | `usuarios` | Pronto |
-| `usuarios` | Contas, login, perfis e segurança das rotas | Nenhum | Pronto |
-| `notificacoes` | E-mails | Só reage a eventos | A fazer |
+| Módulo | Responsável por | Pode usar |
+|---|---|---|
+| `certificados` | Solicitação, assinatura, PDF e verificação | `aprendizagem`, `catalogo`, `usuarios` |
+| `aprendizagem` | Inscrição, progresso e conclusão | `catalogo`, `usuarios` |
+| `catalogo` | Cursos, aulas, áreas e campi | `usuarios` |
+| `usuarios` | Contas, login, perfis e segurança das rotas | Nenhum |
+| `notificacoes` | E-mails | `usuarios` |
 
 ## Regras
 
 - Um módulo só pode usar as classes que estão na raiz do pacote do outro. Os subpacotes (`service`, `repository`...) são internos.
 - Não pode haver círculo: se `certificados` usa `aprendizagem`, `aprendizagem` não usa `certificados`.
-- Para avisar um módulo que não pode usar, publique um evento.
+- Para avisar um módulo que não pode usar, publique um evento. Para pedir algo a ele, defina uma interface, e ele a implementa.
 
-O teste `ModulesTest` confere as regras com o [Spring Modulith](https://docs.spring.io/spring-modulith/reference/2.1/verification.html) e falha se alguma for quebrada. O Modulith só enxerga os pacotes que já são módulos. Por isso, um segundo teste garante que o resto do código não use os módulos prontos.
+O teste `ModulesTest` confere as regras com o [Spring Modulith](https://docs.spring.io/spring-modulith/reference/2.1/verification.html) e falha se alguma for quebrada. O Modulith só enxerga os pacotes que são módulos. Por isso, um segundo teste garante que o código compartilhado não use os módulos.
 
 ## Inscrições vistas de fora
 
@@ -40,3 +40,9 @@ O `ModulesTest` não enxerga consultas SQL. Um módulo não deve ler a tabela de
 Ao concluir um curso, `LessonProgressService` publica `CourseCompletedEvent`, e o módulo `certificados` abre a solicitação. Isso acontece na mesma transação: se a solicitação falhar, a conclusão também é desfeita.
 
 A lista de cursos concluídos com o status do certificado também fica em `certificados`, mas mantém o endereço `/enrollments/courses-with-certificate-status`.
+
+## E-mails
+
+`usuarios` define a interface `PasswordResetMailer`, e `notificacoes` a implementa com o texto e o envio do link de nova senha. Não é um evento porque a tela precisa saber na hora se o e-mail está ligado.
+
+Para enviar um e-mail novo, siga um dos dois caminhos: reagir a um evento do outro módulo ou implementar uma interface dele. Se for um módulo novo, inclua-o em `allowedDependencies` de `notificacoes`.
