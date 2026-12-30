@@ -75,8 +75,8 @@ public class UserService implements UserLookup {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
 
-        if (user.getUserRole() != UserRole.STUDENT) {
-            throw new BadRequestException("Apenas usuários com perfil de ALUNO podem ter o status alterado");
+        if (user.getUserRole() == UserRole.ADMIN) {
+            throw new BadRequestException("A conta de um administrador não pode ter o status alterado");
         }
 
         user.setActive(request.active());

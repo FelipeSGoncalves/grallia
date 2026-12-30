@@ -10,6 +10,8 @@ public record CourseDetailResDto(
         String miniatura,
         Integer cargaHoraria,
         Boolean visivel,
+        String situacao,
+        String motivoDevolucao,
         CampusInfo campus,
         AreaConhecimentoInfo areaConhecimento,
         LocalDateTime criadoEm,

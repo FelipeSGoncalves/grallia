@@ -6,8 +6,9 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 
 | Tabela | Finalidade |
 |---|---|
-| `usuario` | Usuários do sistema (Aluno ou Administrador) |
+| `usuario` | Usuários do sistema (Aluno, Professor ou Administrador) |
 | `recuperacao_senha` | Pedido de nova senha em aberto, um por usuário |
+| `pedido_professor` | Pedido do aluno para virar professor, um por usuário |
 | `campus` | Campi de origem dos cursos |
 | `area_conhecimento` | Áreas de conhecimento usadas para classificar os cursos |
 | `curso` | Cursos oferecidos |
@@ -30,7 +31,7 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | email | VARCHAR(70) | NOT NULL, UNIQUE | E-mail de login |
 | senha | VARCHAR(255) | NOT NULL | Hash BCrypt |
 | senha_alterada_em | TIMESTAMPTZ | NULL | Última recuperação de senha. Sessões anteriores não valem |
-| tipo_usuario | VARCHAR(20) | `STUDENT` ou `ADMIN` | Perfil |
+| tipo_usuario | VARCHAR(20) | `STUDENT`, `TEACHER` ou `ADMIN` | Perfil |
 | ativo | BOOLEAN | DEFAULT TRUE | Exclusão lógica |
 | criado_em / atualizado_em | TIMESTAMP | | Auditoria |
 
@@ -40,6 +41,20 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | usuario_id | BIGINT | PK, FK → usuario | Um pedido por usuário |
 | token_hash | VARCHAR(64) | NOT NULL, UNIQUE | SHA-256 do código do link |
 | expira_em | TIMESTAMPTZ | NOT NULL | Validade, de 30 minutos |
+
+### pedido_professor
+| Campo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| usuario_id | BIGINT | PK, FK → usuario | Um pedido por usuário |
+| formacao_nivel | VARCHAR(20) | `medio`, `tecnico`, `graduacao`, `especializacao`, `mestrado`, `doutorado` | Nível de formação |
+| formacao_curso / formacao_instituicao | VARCHAR(100) | NOT NULL | Curso e instituição |
+| area | VARCHAR(100) | NOT NULL | Nome da área em que quer ensinar, no momento do pedido |
+| experiencia | VARCHAR(1000) | NOT NULL | Aulas ou trabalho na área |
+| link_perfil | VARCHAR(255) | NULL | Lattes, LinkedIn ou site |
+| curso_titulo / curso_resumo | VARCHAR(100) / VARCHAR(500) | NOT NULL | Proposta do primeiro curso |
+| status | VARCHAR(20) | `analise`, `aprovado`, `reprovado` | Última decisão |
+| motivo_recusa | VARCHAR(500) | NULL | Justificativa da recusa |
+| criado_em / decidido_em | TIMESTAMP | | Datas do pedido e da decisão |
 
 ### curso
 | Campo | Tipo | Restrições | Descrição |
@@ -52,7 +67,10 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | nome_professor | VARCHAR(100) | NOT NULL | Professor |
 | miniatura | VARCHAR(255) | | Caminho da imagem de capa (opcional desde a V3) |
 | carga_horaria | INTEGER | NOT NULL | Horas |
-| visivel | BOOLEAN | DEFAULT FALSE | Se aparece no catálogo |
+| visivel | BOOLEAN | DEFAULT FALSE | Se aparece no catálogo. Só pode ser verdadeiro com a situação `aprovado` |
+| responsavel_id | BIGINT | FK → usuario, NULL | Professor que cuida do curso. Nulo nos cursos da administração |
+| situacao | VARCHAR(20) | `rascunho`, `analise`, `aprovado`, `reprovado` | Etapa da aprovação |
+| motivo_devolucao | VARCHAR(500) | NULL | O que o professor precisa corrigir |
 | criado_em / atualizado_em | TIMESTAMP | | Auditoria |
 
 ### area_conhecimento e campus
@@ -131,4 +149,4 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 | aprovacao_automatica | BOOLEAN | NOT NULL, DEFAULT FALSE | Aprova as solicitações sem passar pelo administrador |
 | ativada_em / desativada_em | TIMESTAMP | NULL | Última mudança |
 
-As colunas acima já consideram as migrations V1 a V10. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.
+As colunas acima já consideram as migrations V1 a V11. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.

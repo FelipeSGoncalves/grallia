@@ -5,8 +5,9 @@
 Aplicação web com:
 
 - **Autenticação:** cadastro de alunos com validação de CPF, login e logout com JWT (expira em 12 h) e senhas com hash BCrypt.
-- **Perfis:** Aluno e Administrador, com controle de acesso por perfil (*roles*).
+- **Perfis:** Aluno, Professor e Administrador, com controle de acesso por perfil (*roles*).
 - **Cursos:** catálogo público, página de detalhes e inscrição aberta, sem inscrições duplicadas.
+- **Professores:** criam e cuidam dos próprios cursos, que só entram no catálogo depois da aprovação do Administrador.
 - **Progresso:** salvo automaticamente por aula. A aula é concluída ao assistir pelo menos 80% do vídeo, e o curso é concluído quando todas as aulas forem concluídas.
 - **Certificados:** PDF com QR Code e metadados assinados (SHA-256 + RSA). Detalhes em [certificados.md](certificados.md).
 - **Painel administrativo:** cursos, aulas, áreas de conhecimento, campi e solicitações de certificado.
@@ -40,6 +41,9 @@ Aplicação web com:
 | RF22 | O sistema deve ter um painel do Aluno com duas seções: cursos em andamento e cursos sugeridos. |
 | RF23 | O sistema deve ter uma página pública para verificar a autenticidade de um certificado pelo código ou pelo upload do PDF. |
 | RF24 | O usuário deve poder criar uma nova senha por um link enviado ao seu e-mail, quando o envio de e-mails estiver configurado. |
+| RF25 | O Aluno deve poder pedir o perfil de Professor, com formação, área em que quer ensinar, experiência, proposta do primeiro curso e, se tiver, o link do Lattes, LinkedIn ou site. O Administrador aprova ou recusa o pedido e pode retirar o perfil depois. |
+| RF26 | O Professor deve poder criar cursos e aulas e enviá-los para aprovação. |
+| RF27 | O Administrador deve poder aprovar um curso, o que o publica, ou devolvê-lo ao Professor com o motivo. |
 
 ## Requisitos não funcionais
 
@@ -55,7 +59,7 @@ Aplicação web com:
 
 | Código | RF | Regra |
 |---|---|---|
-| RN01 | RF08 | Somente usuários com perfil Aluno podem se inscrever em cursos (a API exige o perfil `STUDENT`). |
+| RN01 | RF08 | Somente usuários com perfil Aluno ou Professor podem se inscrever em cursos. O Professor não pode se inscrever no próprio curso. |
 | RN02 | RF08 | O Aluno só pode se inscrever uma vez em cada curso. |
 | RN03 | RF10, RF11 | O curso só é marcado como concluído depois que todas as aulas forem concluídas. |
 | RN04 | RF10 | A aula é concluída ao atingir no mínimo 80% do tempo de reprodução. O servidor confere o tempo assistido e recusa a conclusão antes disso. |
@@ -73,3 +77,8 @@ Aplicação web com:
 | RN16 | RF09 | Os vídeos das aulas ficam no YouTube, como públicos ou não listados, e sem restrição de direitos autorais. |
 | RN17 | RF11 | Aulas adicionadas depois que o Aluno concluiu o curso não desfazem a conclusão nem invalidam o certificado. |
 | RN18 | RF24 | O link de nova senha vale por 30 minutos e só pode ser usado uma vez. Trocar a senha encerra as sessões abertas. |
+| RN19 | RF26 | O Professor só vê e altera os cursos dele. O nome do professor no curso é o da conta no momento da criação. |
+| RN20 | RF26, RF27 | Um curso só fica visível depois de aprovado. Para ser enviado, ele precisa ter pelo menos uma aula. |
+| RN21 | RF26 | Enquanto o curso está em análise, o Professor não pode alterá-lo, mas pode cancelar o envio. |
+| RN22 | RF26 | Depois da aprovação, o Professor altera aulas, descrição, área, campus e miniatura sem nova aprovação. Nome e carga horária, que saem no certificado, só mudam pelo Administrador. |
+| RN23 | RF25 | Se o perfil de Professor for retirado, os cursos dele continuam como estão e ficam com o Administrador. |

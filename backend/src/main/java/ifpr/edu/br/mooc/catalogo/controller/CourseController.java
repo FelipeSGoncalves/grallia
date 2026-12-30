@@ -18,11 +18,19 @@ public interface CourseController {
 
     ResponseEntity<CourseDetailResDto> updateCourseVisibilityById(Long id, CoursePatchVisibleDto visible);
 
+    ResponseEntity<CourseDetailResDto> requestReview(Long id);
+
+    ResponseEntity<CourseDetailResDto> cancelReview(Long id);
+
+    ResponseEntity<CourseDetailResDto> review(Long id, CourseReviewReqDto dto);
+
     ResponseEntity<CourseWithLessonsResDto> getByIdWithLessons(Long id);
 
     ResponseEntity<PageResponse<CourseListResDto>> getAllCourse(
             String name,
             Boolean visible,
+            String status,
+            boolean mine,
             Long knowledgeAreaId,
             Long campusId,
             Boolean enrolled,

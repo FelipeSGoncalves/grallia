@@ -87,9 +87,16 @@ public class CurrentUserService {
      * @return true if the user is the ADMIN
      */
     public boolean isCurrentUserAdmin() {
+        return hasRole(UserRole.ADMIN);
+    }
+
+    public boolean isCurrentUserTeacher() {
+        return hasRole(UserRole.TEACHER);
+    }
+
+    private boolean hasRole(UserRole role) {
         try {
-            String role = getCurrentUserPrincipal().getRole().name();
-            return "ADMIN".equals(role);
+            return getCurrentUserPrincipal().getRole() == role;
         } catch (Exception e) {
             return false;
         }

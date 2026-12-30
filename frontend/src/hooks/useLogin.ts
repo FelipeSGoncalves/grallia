@@ -14,7 +14,7 @@ export function useLogin() {
       setUser(user);
 
       return {
-        success: true,
+        success: true as const,
         role: user.role,
         error: null,
       };
@@ -26,7 +26,7 @@ export function useLogin() {
       }
 
       return {
-        success: false,
+        success: false as const,
         role: null,
         error: apiMessage,
       };

@@ -5,8 +5,9 @@ import {
   Typography, Spin, App, Row, Col, Card, List, Input, Button, Tabs, Switch, Tag, Modal, Form
 } from "antd";
 import {
-  UserOutlined, CheckCircleOutlined, ClockCircleOutlined, PlusOutlined, EditOutlined
+  UserOutlined, CheckCircleOutlined, ClockCircleOutlined, ReadOutlined, TeamOutlined, PlusOutlined, EditOutlined
 } from "@ant-design/icons";
+import Link from "next/link";
 import styles from "./DashboardPage.module.css";
 
 import { apiRequest, ApiError } from "@/services/api";
@@ -15,6 +16,8 @@ import {
   getCampuses, createCampus, updateCampus,
   ConfigItem, getAutoApproveStatus, updateAutoApproveStatus
 } from "@/services/configurationService";
+import { countCoursesInReview } from "@/services/courseService";
+import { countPendingTeacherRequests } from "@/services/teacherRequestService";
 import { getStudentCount } from "@/services/userService";
 // Importar o serviço de solicitações
 import { getCertificateRequests } from "@/services/certificateRequestService";
@@ -181,12 +184,20 @@ export default function DashboardPage() {
   const [studentsCount, setStudentsCount] = useState<number | null>(null);
   const [approvedCertificates, setApprovedCertificates] = useState<number | null>(null); // NOVO ESTADO
   
+  const [coursesInReview, setCoursesInReview] = useState<number | null>(null);
+  const [teacherRequests, setTeacherRequests] = useState<number | null>(null);
+
   const [loadingRequests, setLoadingRequests] = useState(true);
   const [loadingStudents, setLoadingStudents] = useState(true);
   const [loadingCertificates, setLoadingCertificates] = useState(true); // NOVO LOADING
 
   const [autoApproveEnabled, setAutoApproveEnabled] = useState(false);
   const [autoApproveLoading, setAutoApproveLoading] = useState(false);
+
+  useEffect(() => {
+    countCoursesInReview().then(setCoursesInReview).catch((error) => console.error("Erro courses in review:", error));
+    countPendingTeacherRequests().then(setTeacherRequests).catch((error) => console.error("Erro teacher requests:", error));
+  }, []);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -266,7 +277,25 @@ export default function DashboardPage() {
       <Title level={2} className={styles.pageTitle}>Dashboard Administrativa</Title>
 
       <Row gutter={[24, 24]}>
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={24} sm={12} md={8}>
+          <Link href="/adm/cursos?situacao=analise" className={styles.card}>
+            <div className={styles.cardIcon}><ReadOutlined /></div>
+            <div className={styles.cardContent}>
+                <Text className={styles.cardTitle}>Cursos para Aprovar</Text>
+                {renderCardValue(coursesInReview, false)}
+            </div>
+          </Link>
+        </Col>
+        <Col xs={24} sm={12} md={8}>
+          <Link href="/adm/professores" className={styles.card}>
+            <div className={styles.cardIcon}><TeamOutlined /></div>
+            <div className={styles.cardContent}>
+                <Text className={styles.cardTitle}>Pedidos de Professor</Text>
+                {renderCardValue(teacherRequests, false)}
+            </div>
+          </Link>
+        </Col>
+        <Col xs={24} sm={12} md={8}>
           <div className={styles.card}>
             <div className={styles.cardIcon}><ClockCircleOutlined /></div>
             <div className={styles.cardContent}>
@@ -275,7 +304,7 @@ export default function DashboardPage() {
             </div>
           </div>
         </Col>
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={24} sm={12} md={8}>
           <div className={styles.card}>
             <div className={styles.cardIcon}><UserOutlined /></div>
             <div className={styles.cardContent}>
@@ -285,7 +314,7 @@ export default function DashboardPage() {
           </div>
         </Col>
         {/* CARD ATUALIZADO: CERTIFICADOS EMITIDOS */}
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={24} sm={12} md={8}>
           <div className={styles.card}>
             <div className={styles.cardIcon}><CheckCircleOutlined /></div>
             <div className={styles.cardContent}>

@@ -8,6 +8,7 @@ import { useState } from "react";
 import styles from "./HeaderPublic.module.css";
 import BrandLogo from "@/components/brand/BrandLogo";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import { homeByRole } from "@/lib/home";
 import { useAuth } from "@/hooks/useAuth";
 
 const menuItems = [
@@ -27,7 +28,7 @@ export default function HeaderPublic() {
     const size = inDrawer ? "large" : "middle";
     if (user) {
       return (
-        <Link href={user.role === "ADMIN" ? "/adm/dashboard" : "/aluno/dashboard"} onClick={closeDrawer}>
+        <Link href={homeByRole[user.role]} onClick={closeDrawer}>
           <Button type="primary" block={inDrawer} size={size}>Meu painel</Button>
         </Link>
       );

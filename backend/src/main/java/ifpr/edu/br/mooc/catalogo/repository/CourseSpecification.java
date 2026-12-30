@@ -1,6 +1,7 @@
 package ifpr.edu.br.mooc.catalogo.repository;
 
 import ifpr.edu.br.mooc.catalogo.Course;
+import ifpr.edu.br.mooc.catalogo.CourseStatus;
 import lombok.ToString;
 import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.*;
@@ -13,6 +14,8 @@ public class CourseSpecification implements Specification<Course> {
 
     private final String name;
     private final Boolean visible;
+    private final CourseStatus status;
+    private final Long ownerId;
     private final Long knowledgeAreaId;
     private final Long campusId;
     private final Boolean enrolled;
@@ -20,12 +23,16 @@ public class CourseSpecification implements Specification<Course> {
     private final Set<Long> enrolledCourseIds;
 
     /**
+     * @param ownerId professor que está vendo os próprios cursos, ou nulo no catálogo
      * @param enrolledCourseIds cursos em que o usuário está inscrito, ou nulo se ele não estiver logado
      */
-    public CourseSpecification(String name, Boolean visible, Long knowledgeAreaId, Long campusId,
+    public CourseSpecification(String name, Boolean visible, CourseStatus status, Long ownerId,
+                               Long knowledgeAreaId, Long campusId,
                                Boolean enrolled, boolean isAdmin, Set<Long> enrolledCourseIds) {
         this.name = name;
         this.visible = visible;
+        this.status = status;
+        this.ownerId = ownerId;
         this.knowledgeAreaId = knowledgeAreaId;
         this.campusId = campusId;
         this.enrolled = enrolled;
@@ -41,8 +48,16 @@ public class CourseSpecification implements Specification<Course> {
             predicates.add(cb.like(cb.lower(root.get("name")), "%" + name.toLowerCase() + "%"));
         }
 
+        if (status != null) {
+            predicates.add(cb.equal(root.get("status"), status));
+        }
+
+        if (ownerId != null) {
+            predicates.add(cb.equal(root.get("ownerId"), ownerId));
+        }
+
         // Lógica de visibilidade
-        if (isAdmin) {
+        if (isAdmin || ownerId != null) {
             if (visible != null) {
                 predicates.add(cb.equal(root.get("visible"), visible));
             }

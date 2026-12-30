@@ -13,10 +13,12 @@ export interface RegisterPayload {
   password: string;
 }
 
+export type UserRole = "ADMIN" | "TEACHER" | "STUDENT";
+
 export interface SessionUser {
   id: number;
   fullName: string;
-  role: "ADMIN" | "STUDENT";
+  role: UserRole;
 }
 
 /**

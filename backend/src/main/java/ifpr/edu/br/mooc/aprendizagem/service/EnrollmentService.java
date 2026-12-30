@@ -11,6 +11,7 @@ import ifpr.edu.br.mooc.aprendizagem.repository.MyCourseSpecification;
 import ifpr.edu.br.mooc.catalogo.Course;
 import ifpr.edu.br.mooc.catalogo.CourseLookup;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
+import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
 import ifpr.edu.br.mooc.usuarios.User;
 import ifpr.edu.br.mooc.usuarios.UserLookup;
@@ -40,6 +41,9 @@ public class EnrollmentService {
 
         if (!course.getVisible())
             throw new NotFoundException("Curso não encontrado.");
+
+        if (userId.equals(course.getOwnerId()))
+            throw new BadRequestException("Você é o professor deste curso, então não pode se inscrever nele.");
 
         User user = userLookup.findUser(userId).orElseThrow(
                 () -> new NotFoundException("Usuário não encontrado."));

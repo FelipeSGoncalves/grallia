@@ -7,6 +7,7 @@ public record CourseListResDto(
         String miniatura,
         Integer cargaHoraria,
         Boolean visivel,
+        String situacao,
         CampusDto campus,
         AreaConhecimentoDto areaConhecimento,
         Long enrollmentId

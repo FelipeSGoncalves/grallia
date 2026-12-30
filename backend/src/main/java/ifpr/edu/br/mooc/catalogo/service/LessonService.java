@@ -1,7 +1,6 @@
 package ifpr.edu.br.mooc.catalogo.service;
 
 import ifpr.edu.br.mooc.catalogo.Course;
-import ifpr.edu.br.mooc.catalogo.CourseEnrollments;
 import ifpr.edu.br.mooc.catalogo.Lesson;
 import ifpr.edu.br.mooc.catalogo.LessonDeletedEvent;
 import ifpr.edu.br.mooc.catalogo.dto.*;
@@ -10,8 +9,6 @@ import ifpr.edu.br.mooc.catalogo.repository.CourseRepository;
 import ifpr.edu.br.mooc.catalogo.repository.LessonRepository;
 import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
 import ifpr.edu.br.mooc.exceptions.base.NotFoundException;
-import ifpr.edu.br.mooc.exceptions.base.UnauthorizedException;
-import ifpr.edu.br.mooc.usuarios.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -29,14 +26,12 @@ public class LessonService {
 
     private final LessonRepository lessonRepository;
     private final CourseRepository courseRepository;
-    private final CourseEnrollments courseEnrollments;
+    private final CourseAccessService courseAccess;
     private final ApplicationEventPublisher eventPublisher;
-    private final CurrentUserService currentUserService;
     private final LessonMapper mapper;
 
     public LessonDetailResDto createLesson(LessonCreateReqDto dto, Long courseId) {
-        courseRepository.findById(courseId).orElseThrow(
-                () -> new NotFoundException("Curso não encontrado."));
+        courseAccess.findEditable(courseId);
 
         Integer order = lessonRepository.findMaxLessonOrderByCourseId(courseId)
                 .orElse(0) + 1;
@@ -50,6 +45,8 @@ public class LessonService {
     }
 
     public LessonDetailResDto updateLesson(LessonUpdateReqDto dto, Long courseId, Long lessonId) {
+        courseAccess.findEditable(courseId);
+
         Lesson lesson = lessonRepository.findById(lessonId).orElseThrow(
                 () -> new NotFoundException("Aula não encontrada."));
 
@@ -72,7 +69,7 @@ public class LessonService {
         Course course = courseRepository.findById(courseId).orElseThrow(
                 () -> new NotFoundException("Curso não encontrado."));
 
-        validateCourseAccess(course);
+        courseAccess.checkViewable(course);
 
         Lesson lesson = lessonRepository.findById(lessonId).orElseThrow(
                 () -> new NotFoundException("Aula não encontrada."));
@@ -88,7 +85,7 @@ public class LessonService {
         Course course = courseRepository.findById(courseId).orElseThrow(
                 () -> new NotFoundException("Curso não encontrado."));
 
-        validateCourseAccess(course);
+        courseAccess.checkViewable(course);
 
         List<Lesson> lessons = lessonRepository.findByCourseIdOrderByLessonOrderAsc(courseId);
 
@@ -98,8 +95,7 @@ public class LessonService {
     @Transactional
     public void reorderLessons(Long courseId, LessonReorderReqDto dto) {
         // 1. Validar se o curso existe
-        courseRepository.findById(courseId).orElseThrow(
-                () -> new NotFoundException("Curso não encontrado."));
+        courseAccess.findEditable(courseId);
 
         // 2. Buscar todas as aulas do curso
         List<Lesson> lessons = lessonRepository.findByCourseIdOrderByLessonOrderAsc(courseId);
@@ -190,8 +186,7 @@ public class LessonService {
     public void deleteLesson(Long courseId, Long lessonId) {
         log.info("Deleting lesson {} from course {}", lessonId, courseId);
 
-        courseRepository.findById(courseId).orElseThrow(
-                () -> new NotFoundException("Curso não encontrado."));
+        courseAccess.findEditable(courseId);
 
         Lesson lesson = lessonRepository.findById(lessonId).orElseThrow(
                 () -> new NotFoundException("Aula não encontrada."));
@@ -211,42 +206,5 @@ public class LessonService {
         lessonRepository.decrementLessonOrdersAfter(courseId, deletedOrder);
 
         log.info("Lesson {} deleted successfully", lessonId);
-    }
-
-    /**
-     * Valida se o usuário tem permissão para acessar um curso invisível
-     * Mesma lógica utilizada no CourseService
-     */
-    private void validateCourseAccess(Course course) {
-        // Se o curso está visível, qualquer um pode acessar
-        if (course.getVisible()) {
-            return;
-        }
-
-        // Curso invisível - verificar permissões
-        try {
-            Long userId = currentUserService.getCurrentUserId();
-
-            // Verificar se é admin
-            if (currentUserService.isCurrentUserAdmin()) {
-                log.info("Admin user accessing lessons from invisible course: {}", course.getId());
-                return;
-            }
-
-            // Verificar se o aluno está inscrito no curso
-            if (!courseEnrollments.isEnrolled(userId, course.getId())) {
-                // Usuário logado mas não inscrito em curso invisível
-                log.warn("User {} attempted to access lessons from invisible course {} without enrollment",
-                        userId, course.getId());
-                throw new NotFoundException("Curso não encontrado.");
-            }
-
-            log.info("Enrolled student {} accessing lessons from invisible course: {}", userId, course.getId());
-
-        } catch (UnauthorizedException e) {
-            // Usuário não logado tentando acessar curso invisível
-            log.warn("Unauthenticated user attempted to access lessons from invisible course: {}", course.getId());
-            throw new NotFoundException("Curso não encontrado.");
-        }
     }
 }

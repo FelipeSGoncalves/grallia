@@ -31,6 +31,9 @@ Os outros módulos consultam os cursos por `CourseLookup`. Só `catalogo` altera
 
 - **Para saber quem fez a requisição**, os outros módulos usam `CurrentUserService`.
 - **Para consultar uma conta**, usam `UserLookup`. Só `usuarios` altera uma conta.
+- **O professor também é aluno:** `UserRole.grantedRoles` dá a ele os dois perfis nas rotas.
+- **No pedido de professor**, a área vem do catálogo, que `usuarios` não pode usar. Por isso, `usuarios` define a interface `TeachingAreas`, e `catalogo` a implementa.
+- **Quem vê e altera cada curso** é decidido em `CourseAccessService`, em `catalogo`. Toda alteração de curso ou aula passa por ele.
 - **Ao criar uma rota pública**, inclua o endereço em `SecurityConfig`, em `usuarios`. Sem isso, a rota exige login.
 
 O `ModulesTest` não enxerga consultas SQL. Um módulo não deve ler a tabela de outro em uma consulta nativa.

@@ -61,6 +61,17 @@ public class Course {
     @Builder.Default
     private Boolean visible = true;
 
+    /** Professor que cuida do curso. Nulo nos cursos criados pela administração */
+    @Column(name = "responsavel_id", updatable = false)
+    private Long ownerId;
+
+    @Column(name = "situacao", nullable = false)
+    @Builder.Default
+    private CourseStatus status = CourseStatus.APPROVED;
+
+    @Column(name = "motivo_devolucao", length = 500)
+    private String rejectionReason;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
@@ -68,4 +79,19 @@ public class Course {
     @Column(name = "atualizado_em", nullable = false)
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    public void moveTo(CourseStatus status, String rejectionReason) {
+        this.status = status;
+        this.rejectionReason = rejectionReason;
+    }
+
+    /**
+     * Só a administração muda a visibilidade, então publicar o curso também o aprova.
+     */
+    public void changeVisibility(boolean visible) {
+        this.visible = visible;
+        if (visible) {
+            moveTo(CourseStatus.APPROVED, null);
+        }
+    }
 }
