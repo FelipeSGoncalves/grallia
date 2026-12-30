@@ -4,6 +4,7 @@ name: grallia-visual
 
 services:
   frontend:
+    restart: unless-stopped
     build:
       context: ../frontend
       args:
@@ -11,6 +12,7 @@ services:
 
   proxy:
     image: nginx:1.29-alpine
+    restart: unless-stopped
     depends_on:
       - frontend
     volumes:

@@ -6,32 +6,27 @@ O teste roda na porta **3001**, ao lado da versão atual, que continua na 3000. 
 
 ## Subir
 
-No servidor, com a Grallia atual rodando, cole tudo:
+No servidor em que a Grallia já está instalada:
 
 ```bash
-BACKEND=$(docker ps --filter label=com.docker.compose.service=backend --filter publish=8080 --format '{{.Names}}' | head -1)
-export REDE_ATUAL=$(docker inspect -f '{{range $rede, $_ := .NetworkSettings.Networks}}{{$rede}}{{end}}' "$BACKEND")
-echo "Backend: $BACKEND | Rede: $REDE_ATUAL"
-
 git clone --branch novo-visual https://github.com/FelipeSGoncalves/grallia.git ~/grallia-visual
-cd ~/grallia-visual
-docker compose -f avaliacao/docker-compose.yml up --build -d
+bash ~/grallia-visual/avaliacao/subir.sh
 ```
+
+O script acha a versão atual sozinho e, se ela estiver parada, liga os contêineres dela.
 
 Depois abra `http://IP-DO-SERVIDOR:3001`. Para usar outra porta, rode antes `export PORTA=3005`.
 
 ## Atualizar
 
-No mesmo terminal ou definindo `REDE_ATUAL` de novo:
-
 ```bash
-cd ~/grallia-visual && git pull && docker compose -f avaliacao/docker-compose.yml up --build -d
+cd ~/grallia-visual && git pull && bash avaliacao/subir.sh
 ```
 
 ## Remover
 
 ```bash
-cd ~/grallia-visual && docker compose -f avaliacao/docker-compose.yml down --rmi local
+docker compose -p grallia-visual down --rmi local
 cd ~ && rm -rf ~/grallia-visual
 ```
 
