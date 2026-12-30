@@ -1,4 +1,5 @@
 import { apiRequest } from "./api";
+import type { UserRole } from "./authService";
 
 /**
  * @typedef {Object} UserDetails
@@ -21,6 +22,7 @@ export interface UserDetails {
   birthDate: string; // Formato ISO: YYYY-MM-DD
   email: string;
   active: boolean;
+  role: UserRole;
   createdAt: string;
 }
 

@@ -14,7 +14,7 @@ export default function CatalogoCursos() {
     <section className={styles.wrapper}>
       <h1 className={styles.title}>Catálogo de cursos</h1>
       <Suspense>
-        <CourseExplorer basePath={user?.role === "STUDENT" ? "/aluno/cursos" : "/curso"} />
+        <CourseExplorer basePath={user && user.role !== "ADMIN" ? "/aluno/cursos" : "/curso"} />
       </Suspense>
     </section>
   );

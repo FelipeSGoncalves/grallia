@@ -19,9 +19,11 @@ type CourseCardProps = {
   href: string;
   /** Só para cursos em que o aluno está inscrito */
   concluido?: boolean;
+  /** Etiqueta com a situação, nas telas de quem cuida do curso */
+  tag?: React.ReactNode;
 };
 
-export default function CourseCard({ course, href, concluido }: CourseCardProps) {
+export default function CourseCard({ course, href, concluido, tag }: CourseCardProps) {
   return (
     <Link href={href} className={styles.card}>
       <CourseCover course={course} />
@@ -32,6 +34,7 @@ export default function CourseCard({ course, href, concluido }: CourseCardProps)
         <h3 className={styles.name} title={course.nome}>{course.nome}</h3>
         <div className={styles.footer}>
           <span><ClockCircleOutlined /> {course.cargaHoraria} horas</span>
+          {tag}
           {concluido !== undefined && (
             concluido
               ? <span className={styles.done}><CheckCircleFilled /> Concluído</span>

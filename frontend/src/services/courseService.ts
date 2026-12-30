@@ -8,6 +8,9 @@ export interface KnowledgeArea {
   name: string;
 }
 
+/** Etapa da aprovação. Só um curso aprovado pode ficar visível. */
+export type CourseStatus = "rascunho" | "analise" | "aprovado" | "reprovado";
+
 // Interface para um Curso na lista
 export interface Course {
   id: number;
@@ -19,6 +22,7 @@ export interface Course {
     nome: string;
   };
   visivel: boolean;
+  situacao: CourseStatus;
 }
 
 // Interface para a resposta paginada da API
@@ -37,7 +41,8 @@ export async function getCourses(
   direction: "asc" | "desc" = "desc",
   visivel: boolean | null = null,
   enrolled: boolean | null = null,
-  sortBy: string | null = null
+  sortBy: string | null = null,
+  status: CourseStatus | null = null
 ) {
   const params = new URLSearchParams();
   
@@ -46,6 +51,7 @@ export async function getCourses(
   if (areaId) params.append("knowledgeAreaId", String(areaId));
   if (enrolled != null) params.append("enrolled", String(enrolled));
   if (sortBy) params.append("sortBy", sortBy);
+  if (status) params.append("status", status);
   
   // Mapeamos a variável 'visivel' (do front) para 'visible' (do back)
   if (visivel !== null) params.append("visible", String(visivel));
@@ -54,6 +60,36 @@ export async function getCourses(
   params.append("size", "100");
 
   return apiRequest<PaginatedResponse<Course>>(`/courses?${params.toString()}`);
+}
+
+/**
+ * Cursos do professor logado, em qualquer situação.
+ */
+export async function getMyTaughtCourses() {
+  return apiRequest<PaginatedResponse<Course>>("/courses?mine=true&direction=desc&size=100");
+}
+
+export async function countCoursesInReview(): Promise<number> {
+  const data = await apiRequest<PaginatedResponse<Course>>("/courses?status=analise&size=1");
+  return data.totalElementos;
+}
+
+export async function requestCourseReview(id: number) {
+  return apiRequest<CourseDetails>(`/courses/${id}/review-request`, { method: "POST" });
+}
+
+export async function cancelCourseReview(id: number) {
+  return apiRequest<CourseDetails>(`/courses/${id}/review-request`, { method: "DELETE" });
+}
+
+/**
+ * Aprovar publica o curso. Reprovar devolve ao professor com o motivo.
+ */
+export async function reviewCourse(id: number, status: "aprovado" | "reprovado", motivo?: string) {
+  return apiRequest<CourseDetails>(`/courses/${id}/review`, {
+    method: "PATCH",
+    body: JSON.stringify({ status, motivo }),
+  });
 }
 
 /**
@@ -98,6 +134,8 @@ export interface CourseDetails {
   miniatura: string | null;
   cargaHoraria: number;
   visivel: boolean;
+  situacao: CourseStatus;
+  motivoDevolucao: string | null;
   areaConhecimento: { id: number; nome: string };
   aulas: LessonSummary[];
 

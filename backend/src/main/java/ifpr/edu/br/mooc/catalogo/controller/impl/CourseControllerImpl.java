@@ -1,10 +1,13 @@
 package ifpr.edu.br.mooc.catalogo.controller.impl;
 
+import ifpr.edu.br.mooc.catalogo.CourseStatus;
 import ifpr.edu.br.mooc.catalogo.controller.CourseController;
 import ifpr.edu.br.mooc.catalogo.dto.*;
 import ifpr.edu.br.mooc.catalogo.service.CourseService;
 import ifpr.edu.br.mooc.catalogo.service.LessonService;
 import ifpr.edu.br.mooc.dto.pageable.PageResponse;
+import ifpr.edu.br.mooc.exceptions.base.BadRequestException;
+import ifpr.edu.br.mooc.exceptions.base.UnauthorizedException;
 import ifpr.edu.br.mooc.usuarios.CurrentUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +37,7 @@ public class CourseControllerImpl implements CourseController {
 
     @Override
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<CourseDetailResDto> createCourse(
             @RequestBody @Valid CourseCreateReqDto dto
     ) {
@@ -44,7 +47,7 @@ public class CourseControllerImpl implements CourseController {
 
     @Override
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<CourseDetailResDto> updateById(
             @PathVariable Long id,
             @RequestBody @Valid CourseUpdateReqDto dto
@@ -65,8 +68,32 @@ public class CourseControllerImpl implements CourseController {
     }
 
     @Override
-    @PostMapping(value = "/{id}/thumbnail", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping("/{id}/review-request")
+    @PreAuthorize("hasRole('TEACHER')")
+    public ResponseEntity<CourseDetailResDto> requestReview(@PathVariable Long id) {
+        return ResponseEntity.ok(courseService.requestReview(id));
+    }
+
+    @Override
+    @DeleteMapping("/{id}/review-request")
+    @PreAuthorize("hasRole('TEACHER')")
+    public ResponseEntity<CourseDetailResDto> cancelReview(@PathVariable Long id) {
+        return ResponseEntity.ok(courseService.cancelReview(id));
+    }
+
+    @Override
+    @PatchMapping("/{id}/review")
     @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<CourseDetailResDto> review(
+            @PathVariable Long id,
+            @RequestBody @Valid CourseReviewReqDto dto
+    ) {
+        return ResponseEntity.ok(courseService.review(id, dto));
+    }
+
+    @Override
+    @PostMapping(value = "/{id}/thumbnail", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<CourseThumbnailResDto> uploadThumbnail(
             @PathVariable Long id,
             @RequestPart("thumbnail") MultipartFile thumbnail
@@ -111,6 +138,8 @@ public class CourseControllerImpl implements CourseController {
     public ResponseEntity<PageResponse<CourseListResDto>> getAllCourse(
             @RequestParam(value = "name", required = false) String name,
             @RequestParam(value = "visible", required = false) Boolean visible,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "mine", defaultValue = "false") boolean mine,
             @RequestParam(value = "knowledgeAreaId", required = false) Long knowledgeAreaId,
             @RequestParam(value = "campusId", required = false) Long campusId,
             @RequestParam(value = "enrolled", required = false) Boolean enrolled,
@@ -140,9 +169,15 @@ public class CourseControllerImpl implements CourseController {
             // Usuário não logado
         }
 
+        if (mine && userId == null) {
+            throw new UnauthorizedException("Entre na sua conta para ver os seus cursos.");
+        }
+
         var response = courseService.getCourses(
                 name,
                 visible,
+                parseStatus(status),
+                mine,
                 knowledgeAreaId,
                 campusId,
                 enrolled,
@@ -154,11 +189,19 @@ public class CourseControllerImpl implements CourseController {
         return ResponseEntity.ok(response);
     }
 
+    private static CourseStatus parseStatus(String status) {
+        try {
+            return status == null ? null : CourseStatus.fromCode(status);
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Situação inválida: use rascunho, analise, aprovado ou reprovado.");
+        }
+    }
+
     // ========== LESSON ENDPOINTS ==========
 
     @Override
     @PostMapping("/{courseId}/lessons")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<LessonDetailResDto> createLesson(
             @PathVariable Long courseId,
             @RequestBody @Valid LessonCreateReqDto dto
@@ -178,7 +221,7 @@ public class CourseControllerImpl implements CourseController {
 
     @Override
     @PatchMapping("/{courseId}/lessons/reorder")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<Void> reorderLessons(
             @PathVariable Long courseId,
             @RequestBody @Valid LessonReorderReqDto dto
@@ -199,7 +242,7 @@ public class CourseControllerImpl implements CourseController {
 
     @Override
     @PutMapping("/{courseId}/lessons/{lessonId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<LessonDetailResDto> updateLesson(
             @PathVariable Long courseId,
             @PathVariable Long lessonId,
@@ -211,7 +254,7 @@ public class CourseControllerImpl implements CourseController {
 
     @Override
     @DeleteMapping("/{courseId}/lessons/{lessonId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<Void> deleteLesson(
             @PathVariable Long courseId,
             @PathVariable Long lessonId

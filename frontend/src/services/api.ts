@@ -1,7 +1,7 @@
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/mooc";
 
-const PROTECTED_PREFIXES = ["/adm", "/aluno"];
+const PROTECTED_PREFIXES = ["/adm", "/aluno", "/professor"];
 
 export function isProtectedPage(): boolean {
   return typeof window !== "undefined" &&

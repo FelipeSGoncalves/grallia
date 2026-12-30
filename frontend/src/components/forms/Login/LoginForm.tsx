@@ -5,6 +5,7 @@ import { MailOutlined, LockOutlined } from "@ant-design/icons";
 import styles from "./LoginForm.module.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { homeByRole } from "@/lib/home";
 import { useLogin } from "@/hooks/useLogin";
 
 interface LoginFormValues {
@@ -28,9 +29,7 @@ export default function LoginForm() {
 
     messageApi.success("Login realizado com sucesso!");
 
-    router.push(
-      result.role === "ADMIN" ? "/adm/dashboard" : "/aluno/dashboard"
-    );
+    router.push(homeByRole[result.role]);
   };
 
   return (

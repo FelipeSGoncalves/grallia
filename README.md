@@ -11,7 +11,8 @@ O nome vem da gralha-azul, ave símbolo do Paraná. O projeto nasceu como MOOC I
 - Catálogo público de cursos com busca e filtros por área, campus e carga horária
 - Player de aulas (vídeos do YouTube) com progresso salvo automaticamente: a aula conta como concluída ao assistir 80% do vídeo
 - Conclusão automática do curso e solicitação de certificado
-- Painel administrativo: cursos, aulas, áreas de conhecimento, campi e aprovação de certificados (manual ou automática)
+- Perfil de professor: o aluno pede, a administração aprova, e ele cria os próprios cursos, publicados depois de aprovados
+- Painel administrativo: professores, aprovação de cursos, cursos, aulas, áreas de conhecimento, campi e aprovação de certificados (manual ou automática)
 - Certificado em PDF com QR Code, hash SHA-256 e assinatura digital RSA nos metadados
 - Página pública de verificação de certificado, por código ou por upload do PDF
 

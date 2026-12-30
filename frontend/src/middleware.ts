@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtDecode } from 'jwt-decode';
+import { homeByRole } from '@/lib/home';
+import type { UserRole } from '@/services/authService';
 
 const protectedAdminRoutes = ["/adm"];
-const protectedStudentRoutes = ["/aluno"];
+// O professor também usa a área do aluno. A área do professor é conferida no layout dela, porque o perfil
+// gravado no token pode ser o de antes da aprovação
+const protectedMemberRoutes = ["/aluno", "/professor"];
 const publicAuthRoutes = ["/auth/login", "/auth/cadastro"];
 
 interface DecodedToken {
-  role: 'ADMIN' | 'STUDENT';
+  role: UserRole;
   exp: number;
 }
 
@@ -15,10 +19,10 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isTryingToAccessAdmin = protectedAdminRoutes.some((prefix) => pathname.startsWith(prefix));
-  const isTryingToAccessStudent = protectedStudentRoutes.some((prefix) => pathname.startsWith(prefix));
+  const isTryingToAccessMember = protectedMemberRoutes.some((prefix) => pathname.startsWith(prefix));
 
   // 1. Se o usuário NÃO tem token e tenta acessar QUALQUER rota protegida
-  if (!token && (isTryingToAccessAdmin || isTryingToAccessStudent)) {
+  if (!token && (isTryingToAccessAdmin || isTryingToAccessMember)) {
     const url = request.nextUrl.clone();
     url.pathname = '/auth/login';
     return NextResponse.redirect(url);
@@ -38,20 +42,19 @@ export function middleware(request: NextRequest) {
       // -----------------------------------------------------------------
       // Se é uma rota de ADMIN, mas o usuário não é ADMIN, redireciona
       if (isTryingToAccessAdmin && decoded.role !== 'ADMIN') {
-        return NextResponse.redirect(new URL('/aluno/dashboard', request.url));
+        return NextResponse.redirect(new URL(homeByRole[decoded.role], request.url));
       }
 
-      // Se é uma rota de ALUNO, mas o usuário não é STUDENT, redireciona
-      if (isTryingToAccessStudent && decoded.role !== 'STUDENT') {
-        return NextResponse.redirect(new URL('/adm/dashboard', request.url));
+      // As áreas do aluno e do professor não servem ao ADMIN
+      if (isTryingToAccessMember && decoded.role === 'ADMIN') {
+        return NextResponse.redirect(new URL(homeByRole.ADMIN, request.url));
       }
       // -----------------------------------------------------------------
 
       // Se o usuário já logado tenta acessar as páginas de login/cadastro,
       // redirecionamos para o seu respectivo dashboard
       if (publicAuthRoutes.some((p) => pathname.startsWith(p))) {
-        const dashboardUrl = decoded.role === 'ADMIN' ? '/adm/dashboard' : '/aluno/dashboard';
-        return NextResponse.redirect(new URL(dashboardUrl, request.url));
+        return NextResponse.redirect(new URL(homeByRole[decoded.role], request.url));
       }
 
     } catch (error) {

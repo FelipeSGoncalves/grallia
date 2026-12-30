@@ -16,6 +16,8 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
     List<Lesson> findByCourseIdOrderByLessonOrderAsc(Long courseId);
 
+    boolean existsByCourseId(Long courseId);
+
     @Modifying
     @Query("UPDATE Lesson l SET l.lessonOrder = l.lessonOrder - 1 WHERE l.courseId = :courseId AND l.lessonOrder > :deletedOrder")
     void decrementLessonOrdersAfter(@Param("courseId") Long courseId, @Param("deletedOrder") Integer deletedOrder);

@@ -11,6 +11,8 @@ public record CourseWithLessonsResDto(
         String miniatura,
         Integer cargaHoraria,
         Boolean visivel,
+        String situacao,
+        String motivoDevolucao,
         LocalDateTime criadoEm,
         LocalDateTime editadoEm,
         CampusDto campus,

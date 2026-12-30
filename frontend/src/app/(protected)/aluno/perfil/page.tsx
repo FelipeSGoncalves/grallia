@@ -18,6 +18,7 @@ import { EditOutlined, UserOutlined, MailOutlined, IdcardOutlined } from "@ant-d
 import dayjs from "dayjs";
 import styles from "./PerfilPage.module.css";
 
+import TeacherRequestCard from "@/components/profile/TeacherRequestCard";
 import { getCurrentUserDetails, updateCurrentUser, UserDetails } from "@/services/userService";
 import { ApiError } from "@/services/api";
 
@@ -147,6 +148,8 @@ export default function PerfilPage() {
           </Descriptions.Item>
         </Descriptions>
       </Card>
+
+      <TeacherRequestCard isTeacher={user.role === "TEACHER"} />
 
       {/* Modal de Edição */}
       <Modal
