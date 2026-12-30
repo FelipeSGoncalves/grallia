@@ -6,7 +6,7 @@ import { ComponentType, ReactNode, useEffect, useState } from "react";
 import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 
 import BrandLogo from "@/components/brand/BrandLogo";
-import ThemeToggle from "@/components/visual/ThemeToggle";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 import { logout } from "@/services/authService";
 
 import styles from "./AppShell.module.css";

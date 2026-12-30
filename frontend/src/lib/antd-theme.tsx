@@ -1,6 +1,6 @@
 import { theme as antdTheme, type ThemeConfig } from "antd";
 
-import type { Tema, Visual } from "./visual";
+import type { Tema } from "./theme";
 
 // O Ant Design calcula tons a partir destas cores, então elas precisam ser hexadecimais.
 // Iguais a --cor-botao, --cor-destaque, --cor-fundo-card e --cor-texto-principal (src/app/variaveis.css)
@@ -9,7 +9,7 @@ const cores = {
   escuro: { botao: "#3570d4", destaque: "#7db6ff", fundo: "#131e32", texto: "#e6ecf7" },
 };
 
-export function getTheme(visual: Visual, tema: Tema): ThemeConfig {
+export function getTheme(tema: Tema): ThemeConfig {
   const { botao, destaque, fundo, texto } = cores[tema];
 
   return {
@@ -25,7 +25,7 @@ export function getTheme(visual: Visual, tema: Tema): ThemeConfig {
       colorBorder: "var(--cor-borda)",
       colorBorderSecondary: "var(--cor-borda-suave)",
       colorSplit: "var(--cor-borda-suave)",
-      borderRadius: visual === "colorida" ? 12 : 8,
+      borderRadius: 12,
       fontSize: 15,
       fontFamily: "var(--fonte-texto)",
     },

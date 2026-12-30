@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import styles from "./HeaderPublic.module.css";
 import BrandLogo from "@/components/brand/BrandLogo";
-import ThemeToggle from "@/components/visual/ThemeToggle";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 
 const menuItems = [

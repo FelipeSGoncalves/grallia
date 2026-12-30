@@ -2,7 +2,7 @@
 
 import { MoonOutlined, SunOutlined } from "@ant-design/icons";
 
-import { useVisual } from "@/lib/visual";
+import { useTheme } from "@/lib/theme";
 
 type ThemeToggleProps = {
   className?: string;
@@ -10,7 +10,7 @@ type ThemeToggleProps = {
 };
 
 export default function ThemeToggle({ className, labelClassName }: ThemeToggleProps) {
-  const { tema, setTema } = useVisual();
+  const { tema, setTema } = useTheme();
   const dark = tema === "escuro";
   const label = dark ? "Tema claro" : "Tema escuro";
 

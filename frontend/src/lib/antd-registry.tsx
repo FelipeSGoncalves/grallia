@@ -20,5 +20,7 @@ export default function AntdRegistry({ children }: PropsWithChildren) {
     );
   });
 
-  return <StyleProvider cache={cache}>{children}</StyleProvider>;
+  // layer: põe os estilos do Ant Design em uma camada, e assim o CSS das telas sempre vence.
+  // Sem ela, quem vence depende da ordem de inserção, que muda ao trocar o tema
+  return <StyleProvider cache={cache} layer>{children}</StyleProvider>;
 }

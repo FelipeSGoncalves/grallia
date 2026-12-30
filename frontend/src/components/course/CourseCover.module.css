@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   background: var(--capa-fundo);
-  color: var(--capa-icone); /* o ícone herda: o Ant Design redefine a cor de .anticon */
+  color: var(--capa-icone);
 }
 
 .cover img {

@@ -1,4 +1,4 @@
-footer.footer { /* o Ant Design tem regras próprias de mesmo peso */
+.footer {
   padding: 32px 24px;
   border-top: 1px solid var(--cor-rodape-borda);
   color: var(--cor-rodape-suave);
@@ -42,9 +42,8 @@ footer.footer { /* o Ant Design tem regras próprias de mesmo peso */
   font-size: 14px;
 }
 
-/* Espaço para a troca de versão do visual não cobrir o texto */
 @media (max-width: 767px) {
-  footer.footer {
-    padding: 32px 16px 88px;
+  .footer {
+    padding: 32px 16px;
   }
 }

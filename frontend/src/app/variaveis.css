@@ -3,15 +3,14 @@
  * O Ant Design calcula tons a partir de algumas cores e não aceita variável CSS nelas:
  * ao mudar --cor-botao, mude também a tabela de cores em src/lib/antd-theme.tsx.
  *
- * Há duas versões do visual (data-visual: sobria ou colorida) e dois temas (data-tema: claro ou escuro).
- * O <html> recebe os dois atributos em src/lib/visual.tsx.
+ * Há dois temas, claro e escuro. O <html> recebe a escolha em data-tema (src/lib/theme.tsx).
  */
 :root {
   color-scheme: light;
 
   /* Letras */
   --fonte-texto: "Atkinson Hyperlegible Next Variable", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --fonte-titulo: var(--fonte-texto);
+  --fonte-titulo: "Bricolage Grotesque Variable", var(--fonte-texto);
 
   /* Marca */
   --cor-primaria: #0b1730; /* títulos */
@@ -37,9 +36,9 @@
   --cor-texto-claro-suave: rgba(255, 255, 255, 0.78);
 
   /* Fundos */
-  --cor-fundo-pagina: #f6f8fb;
-  --cor-fundo-claro: #f6f8fb;
-  --cor-fundo-suave: #f1f4f9;
+  --cor-fundo-pagina: #eef4fd;
+  --cor-fundo-claro: #eef4fd;
+  --cor-fundo-suave: #e6effc;
   --cor-fundo-card: #ffffff;
   --cor-fundo-video: #000000;
   --cor-sobreposicao: rgba(0, 0, 0, 0.35);
@@ -48,35 +47,35 @@
   --cor-painel-claro: #1c3157;
 
   /* Cabeçalho e menu lateral */
-  --cor-cabecalho: #ffffff;
-  --cor-cabecalho-texto: #14233f;
-  --cor-cabecalho-suave: #4d5c76;
-  --cor-cabecalho-borda: #dde4ee;
-  --cor-menu-ativo: #e6eefb;
-  --cor-menu-ativo-texto: #184b9c;
+  --cor-cabecalho: #0b1730;
+  --cor-cabecalho-texto: #ffffff;
+  --cor-cabecalho-suave: #b9cbe8;
+  --cor-cabecalho-borda: #1c3157;
+  --cor-menu-ativo: #1f5fc4;
+  --cor-menu-ativo-texto: #ffffff;
 
   /* Rodapé */
-  --cor-rodape: #ffffff;
-  --cor-rodape-texto: #14233f;
-  --cor-rodape-suave: #4d5c76;
-  --cor-rodape-borda: #dde4ee;
+  --cor-rodape: #0b1730;
+  --cor-rodape-texto: #ffffff;
+  --cor-rodape-suave: #b9cbe8;
+  --cor-rodape-borda: #1c3157;
 
   /* Abertura da página inicial e do painel do aluno */
-  --abertura-fundo: transparent;
-  --abertura-texto: var(--cor-primaria);
-  --abertura-suave: var(--cor-texto-secundario);
-  --retomar-fundo: var(--cor-fundo-card);
-  --retomar-borda: var(--cor-borda-suave);
-  --retomar-texto: var(--cor-texto-principal);
-  --retomar-suave: var(--cor-texto-secundario);
-  --retomar-trilho: var(--cor-borda-suave);
-  --retomar-progresso: var(--cor-botao);
-  --retomar-botao: var(--cor-botao);
-  --retomar-botao-texto: var(--cor-botao-texto);
+  --abertura-fundo: linear-gradient(to right, #1d51b2 50%, #16398a 92%); /* continua o fundo da ilustração */
+  --abertura-texto: #ffffff;
+  --abertura-suave: #dbe8ff;
+  --retomar-fundo: #1b4fae;
+  --retomar-borda: #1b4fae;
+  --retomar-texto: #ffffff;
+  --retomar-suave: #dbe8ff;
+  --retomar-trilho: rgba(255, 255, 255, 0.24);
+  --retomar-progresso: var(--cor-olho);
+  --retomar-botao: var(--cor-olho);
+  --retomar-botao-texto: var(--cor-olho-texto);
 
   /* Bordas */
   --cor-borda: #c9d3e1;
-  --cor-borda-suave: #dde4ee;
+  --cor-borda-suave: #d3e0f4;
 
   /* Situações: não seguem a marca */
   --cor-sucesso: #2f8a12;
@@ -87,10 +86,10 @@
   --cor-erro-borda: #ffa39e;
 
   /* Cantos */
-  --raio-borda-padrao: 6px;
-  --raio-borda-medio: 8px;
-  --raio-borda-grande: 10px;
-  --raio-borda-extra: 12px;
+  --raio-borda-padrao: 10px;
+  --raio-borda-medio: 14px;
+  --raio-borda-grande: 18px;
+  --raio-borda-extra: 24px;
   --raio-borda-pilula: 999px;
 
   /* Sombras */
@@ -105,44 +104,6 @@
   --area-ipe-roxo: #8a3fa8;
   --area-terra: #b5482a;
   --area-iguacu: #0e7c8b;
-}
-
-:root[data-visual="colorida"] {
-  --fonte-titulo: "Bricolage Grotesque Variable", var(--fonte-texto);
-
-  --cor-fundo-pagina: #eef4fd;
-  --cor-fundo-claro: #eef4fd;
-  --cor-fundo-suave: #e6effc;
-  --cor-borda-suave: #d3e0f4;
-
-  --cor-cabecalho: #0b1730;
-  --cor-cabecalho-texto: #ffffff;
-  --cor-cabecalho-suave: #b9cbe8;
-  --cor-cabecalho-borda: #1c3157;
-  --cor-menu-ativo: #1f5fc4;
-  --cor-menu-ativo-texto: #ffffff;
-
-  --cor-rodape: #0b1730;
-  --cor-rodape-texto: #ffffff;
-  --cor-rodape-suave: #b9cbe8;
-  --cor-rodape-borda: #1c3157;
-
-  --abertura-fundo: linear-gradient(to right, #1d51b2 50%, #16398a 92%); /* continua o fundo da ilustração */
-  --abertura-texto: #ffffff;
-  --abertura-suave: #dbe8ff;
-  --retomar-fundo: #1b4fae;
-  --retomar-borda: #1b4fae;
-  --retomar-texto: #ffffff;
-  --retomar-suave: #dbe8ff;
-  --retomar-trilho: rgba(255, 255, 255, 0.24);
-  --retomar-progresso: var(--cor-olho);
-  --retomar-botao: var(--cor-olho);
-  --retomar-botao-texto: var(--cor-olho-texto);
-
-  --raio-borda-padrao: 10px;
-  --raio-borda-medio: 14px;
-  --raio-borda-grande: 18px;
-  --raio-borda-extra: 24px;
 }
 
 :root[data-tema="escuro"] {
@@ -167,7 +128,7 @@
   --cor-cabecalho-texto: #eef3fb;
   --cor-cabecalho-suave: #b0bdd2;
   --cor-cabecalho-borda: #24334f;
-  --cor-menu-ativo: #1c3157;
+  --cor-menu-ativo: #1f5fc4;
   --cor-menu-ativo-texto: #ffffff;
 
   --cor-rodape: #0f192b;
@@ -187,27 +148,19 @@
 
   --sombra-padrao: none;
   --sombra-elevada: 0 10px 24px rgba(0, 0, 0, 0.4);
-}
 
-:root[data-visual="colorida"][data-tema="escuro"] {
   --retomar-fundo: #143a80;
   --retomar-borda: #143a80;
-  --cor-menu-ativo: #1f5fc4;
 }
 
 /* Cor de cada área. Quem usa coloca data-area no elemento */
 [data-area] {
   --area-cor: var(--area-azul);
   --area-contraste: #ffffff;
-  --capa-fundo: color-mix(in srgb, var(--area-cor) 13%, var(--cor-fundo-card));
-  --capa-forma: color-mix(in srgb, var(--area-cor) 22%, var(--cor-fundo-card));
-  --capa-icone: color-mix(in srgb, var(--area-cor) 70%, var(--cor-texto-principal));
-  --area-texto: color-mix(in srgb, var(--area-cor) 50%, var(--cor-texto-principal));
-}
-[data-visual="colorida"] [data-area] {
   --capa-fundo: var(--area-cor);
   --capa-forma: color-mix(in srgb, var(--area-cor) 82%, #ffffff);
   --capa-icone: var(--area-contraste);
+  --area-texto: color-mix(in srgb, var(--area-cor) 50%, var(--cor-texto-principal));
 }
 [data-area="araucaria"] { --area-cor: var(--area-araucaria); }
 [data-area="ipe"] { --area-cor: var(--area-ipe); --area-contraste: #0b1730; }

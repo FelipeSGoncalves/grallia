@@ -45,8 +45,9 @@
 .heroImage {
   position: relative;
   aspect-ratio: 16 / 10;
-  border-radius: var(--raio-borda-extra);
-  overflow: hidden;
+  /* As bordas somem aos poucos: a ilustração se mistura ao azul da abertura */
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 94%, transparent);
+  mask-composite: intersect;
 }
 
 .heroImage img {
@@ -54,16 +55,9 @@
   object-position: bottom;
 }
 
-:global([data-visual="colorida"]) .search .searchButton {
+.search .searchButton {
   background: var(--cor-olho);
   color: var(--cor-olho-texto);
-}
-
-/* Na versão colorida, a ilustração se mistura ao azul da abertura */
-:global([data-visual="colorida"]) .heroImage {
-  border-radius: 0;
-  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 30%, #000 94%, transparent);
-  mask-composite: intersect;
 }
 
 .courses,
