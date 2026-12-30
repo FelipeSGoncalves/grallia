@@ -3,130 +3,117 @@
   top: 0;
   z-index: 100;
   width: 100%;
-  /* A cor de fundo agora vem do antd-theme.tsx */
-  border-bottom: 1px solid var(--cor-borda-escura);
-  height: 80px;
+  height: 68px;
   padding: 0;
-  display: flex;
-  align-items: center;
+  border-bottom: 1px solid var(--cor-cabecalho-borda);
+  line-height: normal;
 }
 
 .container {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 32px;
   max-width: 1200px;
+  height: 100%;
   margin: 0 auto;
-  width: 100%;
   padding: 0 24px;
 }
 
 .logoWrapper {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  color: var(--cor-cabecalho-texto);
   text-decoration: none;
 }
 
 .desktopNav {
   display: flex;
-  gap: 16px;
-  margin: 0 auto;
+  gap: 24px;
 }
 
 .navLink {
-  color: var(--cor-texto-claro-suave); /* LETRA BRANCA com transparência */
-  font-weight: 500;
-  padding: 8px 4px;
-  transition: color 0.3s ease;
-  position: relative;
-  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--cor-cabecalho-suave);
   font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
 }
 
-.navLink::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background-color: var(--cor-destaque-clara);
-  transition: width 0.3s ease;
-}
-
-.navLink:hover {
-  color: var(--cor-texto-claro);
+.navLink:hover,
+.navLink.active {
+  color: var(--cor-cabecalho-texto);
 }
 
 .navLink.active {
-  color: var(--cor-texto-claro);
+  border-bottom-color: var(--cor-olho);
 }
 
-.navLink.active::after,
-.navLink:hover::after {
-  width: 100%;
-}
-
+.actions,
 .buttonGroup {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 8px;
 }
 
-/* O botão 'ghost' do Ant Design se adapta bem ao fundo escuro */
-.loginButton {
-  font-weight: 600 !important;
+.actions {
+  margin-left: auto;
 }
 
-.registerButton {
-  font-weight: 600 !important;
+.actions .loginButton {
+  color: var(--cor-cabecalho-texto) !important;
 }
 
-.mobileToggle {
-  display: none;
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border: none;
+  border-radius: var(--raio-borda-pilula);
   background: transparent;
-  font-size: 24px;
+  color: var(--cor-cabecalho-texto);
+  font-size: 19px;
   cursor: pointer;
-  color: var(--cor-texto-claro);
 }
 
-/* Ajustes no menu mobile para fundo escuro */
-.drawer :global(.ant-drawer-header) {
-    background-color: var(--cor-fundo-escuro);
+.iconButton:hover {
+  background: var(--cor-menu-ativo);
+  color: var(--cor-menu-ativo-texto);
 }
-.drawer :global(.ant-drawer-body) {
-  background-color: var(--cor-fundo-escuro);
+
+.actions .mobileToggle {
+  display: none;
 }
-.drawer :global(.ant-drawer-header-title) .ant-drawer-close {
-  color: var(--cor-texto-claro);
-}
-.drawerNav {
-  display: flex;
-  flex-direction: column;
-}
-.drawerLink {
-  color: var(--cor-texto-claro-suave);
-  font-size: 18px;
-  padding: 16px 0;
-  text-decoration: none;
-  border-bottom: 1px solid var(--cor-borda-escura);
-}
+
+.drawerNav,
 .drawerButtons {
-  margin-top: auto;
-  padding-top: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
-@media (max-width: 768px) {
-  .desktopNav, .buttonGroup {
+.drawerLink {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--cor-borda-suave);
+  color: var(--cor-texto-principal);
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.drawerButtons {
+  gap: 12px;
+  padding-top: 24px;
+}
+
+@media (max-width: 767px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .desktopNav,
+  .buttonGroup {
     display: none;
   }
-  .mobileToggle {
-    display: block;
-    margin-left: auto;
+
+  .actions .mobileToggle {
+    display: grid;
   }
 }

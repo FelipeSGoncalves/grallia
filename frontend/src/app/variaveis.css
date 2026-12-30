@@ -1,60 +1,169 @@
 /*
  * Variáveis visuais do site. Mude aqui, e não nos arquivos de cada tela.
- * O Ant Design calcula tons a partir da cor de destaque e não aceita variável CSS nela:
- * ao mudar --cor-destaque, mude também a constante destaque em src/lib/antd-theme.tsx.
+ * O Ant Design calcula tons a partir de algumas cores e não aceita variável CSS nelas:
+ * ao mudar --cor-botao, mude também a tabela de cores em src/lib/antd-theme.tsx.
+ *
+ * Há dois temas, claro e escuro. O <html> recebe a escolha em data-tema (src/lib/theme.tsx).
  */
 :root {
+  color-scheme: light;
+
+  /* Letras */
+  --fonte-texto: "Atkinson Hyperlegible Next Variable", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --fonte-titulo: "Bricolage Grotesque Variable", var(--fonte-texto);
+
   /* Marca */
-  --cor-primaria: #0b1730;
+  --cor-primaria: #0b1730; /* títulos */
   --cor-primaria-clara: #1c3157;
-  --cor-destaque: #1f5fc4;
+  --cor-destaque: #1f5fc4; /* links, ícones e textos em destaque */
   --cor-destaque-escura: #184b9c;
   --cor-destaque-clara: #7db6ff; /* destaque sobre fundo escuro */
+  --cor-botao: #1f5fc4;
+  --cor-botao-texto: #ffffff;
+  --cor-olho: #ffd257; /* o amarelo do olho da gralha: só em destaques */
+  --cor-olho-texto: #0b1730;
 
   /* Tons calculados a partir do destaque */
-  --cor-destaque-suave: color-mix(in srgb, var(--cor-destaque) 12%, transparent);
+  --cor-destaque-suave: color-mix(in srgb, var(--cor-destaque) 10%, transparent);
   --cor-destaque-media: color-mix(in srgb, var(--cor-destaque) 24%, transparent);
   --cor-borda-destaque: color-mix(in srgb, var(--cor-destaque) 18%, transparent);
 
   /* Textos */
   --cor-texto-principal: #14233f;
-  --cor-texto-secundario: #595959;
-  --cor-texto-suave: #8c8c8c;
+  --cor-texto-secundario: #4d5c76;
+  --cor-texto-suave: #62708a;
   --cor-texto-claro: #ffffff;
-  --cor-texto-claro-suave: rgba(255, 255, 255, 0.7);
+  --cor-texto-claro-suave: rgba(255, 255, 255, 0.78);
 
   /* Fundos */
-  --cor-fundo-pagina: #f2f2f2;
-  --cor-fundo-claro: #f5f7fa;
-  --cor-fundo-suave: #fafafa;
+  --cor-fundo-pagina: #eef4fd;
+  --cor-fundo-claro: #eef4fd;
+  --cor-fundo-suave: #e6effc;
   --cor-fundo-card: #ffffff;
-  --cor-fundo-escuro: #212529; /* cabeçalho e rodapé */
   --cor-fundo-video: #000000;
   --cor-sobreposicao: rgba(0, 0, 0, 0.35);
   --cor-sobreposicao-forte: rgba(0, 0, 0, 0.55);
+  --cor-painel: #0b1730; /* painel ao lado do login */
+  --cor-painel-claro: #1c3157;
+
+  /* Cabeçalho e menu lateral */
+  --cor-cabecalho: #0b1730;
+  --cor-cabecalho-texto: #ffffff;
+  --cor-cabecalho-suave: #b9cbe8;
+  --cor-cabecalho-borda: #1c3157;
+  --cor-menu-ativo: #1f5fc4;
+  --cor-menu-ativo-texto: #ffffff;
+
+  /* Rodapé */
+  --cor-rodape: #0b1730;
+  --cor-rodape-texto: #ffffff;
+  --cor-rodape-suave: #b9cbe8;
+  --cor-rodape-borda: #1c3157;
+
+  /* Abertura da página inicial e do painel do aluno */
+  --abertura-fundo: linear-gradient(to right, #1d51b2 50%, #16398a 92%); /* continua o fundo da ilustração */
+  --abertura-texto: #ffffff;
+  --abertura-suave: #dbe8ff;
+  --retomar-fundo: #1b4fae;
+  --retomar-borda: #1b4fae;
+  --retomar-texto: #ffffff;
+  --retomar-suave: #dbe8ff;
+  --retomar-trilho: rgba(255, 255, 255, 0.24);
+  --retomar-progresso: var(--cor-olho);
+  --retomar-botao: var(--cor-olho);
+  --retomar-botao-texto: var(--cor-olho-texto);
 
   /* Bordas */
-  --cor-borda: var(--cor-destaque-clara);
-  --cor-borda-suave: #f0f0f0;
-  --cor-borda-escura: #343a40;
+  --cor-borda: #c9d3e1;
+  --cor-borda-suave: #d3e0f4;
 
   /* Situações: não seguem a marca */
-  --cor-sucesso: #52c41a;
+  --cor-sucesso: #2f8a12;
   --cor-sucesso-fundo: #f6ffed;
   --cor-sucesso-borda: #b7eb8f;
-  --cor-erro: #f5222d;
+  --cor-erro: #d9202b;
   --cor-erro-fundo: #fff1f0;
   --cor-erro-borda: #ffa39e;
 
   /* Cantos */
-  --raio-borda-padrao: 4px;
-  --raio-borda-medio: 8px;
-  --raio-borda-grande: 16px;
+  --raio-borda-padrao: 10px;
+  --raio-borda-medio: 14px;
+  --raio-borda-grande: 18px;
   --raio-borda-extra: 24px;
   --raio-borda-pilula: 999px;
 
   /* Sombras */
-  --sombra-padrao: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --sombra-suave: 0 10px 24px rgba(0, 0, 0, 0.05);
-  --sombra-elevada: 0 18px 32px rgba(0, 0, 0, 0.1);
+  --sombra-padrao: 0 1px 2px rgba(20, 35, 63, 0.06);
+  --sombra-suave: none;
+  --sombra-elevada: 0 10px 24px rgba(20, 35, 63, 0.1);
+
+  /* Capas de curso. Cada área usa uma das seis cores (src/lib/areas.tsx) */
+  --area-azul: #1f5fc4;
+  --area-araucaria: #1f7a55;
+  --area-ipe: #f2b705;
+  --area-ipe-roxo: #8a3fa8;
+  --area-terra: #b5482a;
+  --area-iguacu: #0e7c8b;
 }
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --cor-primaria: #eef3fb;
+  --cor-primaria-clara: #24334f;
+  --cor-destaque: #7db6ff;
+  --cor-destaque-escura: #a5cdff;
+  --cor-botao: #3570d4;
+
+  --cor-texto-principal: #e6ecf7;
+  --cor-texto-secundario: #b0bdd2;
+  --cor-texto-suave: #94a3bc;
+
+  --cor-fundo-pagina: #0b1322;
+  --cor-fundo-claro: #0b1322;
+  --cor-fundo-suave: #18243a;
+  --cor-fundo-card: #131e32;
+
+  --cor-cabecalho: #0f192b;
+  --cor-cabecalho-texto: #eef3fb;
+  --cor-cabecalho-suave: #b0bdd2;
+  --cor-cabecalho-borda: #24334f;
+  --cor-menu-ativo: #1f5fc4;
+  --cor-menu-ativo-texto: #ffffff;
+
+  --cor-rodape: #0f192b;
+  --cor-rodape-texto: #eef3fb;
+  --cor-rodape-suave: #b0bdd2;
+  --cor-rodape-borda: #24334f;
+
+  --cor-borda: #3a4c6e;
+  --cor-borda-suave: #24334f;
+
+  --cor-sucesso: #7ed957;
+  --cor-sucesso-fundo: #16301a;
+  --cor-sucesso-borda: #2f6b2a;
+  --cor-erro: #ff7b80;
+  --cor-erro-fundo: #3a171c;
+  --cor-erro-borda: #7d2a31;
+
+  --sombra-padrao: none;
+  --sombra-elevada: 0 10px 24px rgba(0, 0, 0, 0.4);
+
+  --retomar-fundo: #143a80;
+  --retomar-borda: #143a80;
+}
+
+/* Cor de cada área. Quem usa coloca data-area no elemento */
+[data-area] {
+  --area-cor: var(--area-azul);
+  --area-contraste: #ffffff;
+  --capa-fundo: var(--area-cor);
+  --capa-forma: color-mix(in srgb, var(--area-cor) 82%, #ffffff);
+  --capa-icone: var(--area-contraste);
+  --area-texto: color-mix(in srgb, var(--area-cor) 50%, var(--cor-texto-principal));
+}
+[data-area="araucaria"] { --area-cor: var(--area-araucaria); }
+[data-area="ipe"] { --area-cor: var(--area-ipe); --area-contraste: #0b1730; }
+[data-area="ipe-roxo"] { --area-cor: var(--area-ipe-roxo); }
+[data-area="terra"] { --area-cor: var(--area-terra); }
+[data-area="iguacu"] { --area-cor: var(--area-iguacu); }

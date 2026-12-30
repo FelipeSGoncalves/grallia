@@ -1,151 +1,144 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  Typography,
-  Spin,
-  Empty,
-  App,
-  Card,
-  Tag,
-  Button, 
-} from "antd";
-import { ClockCircleOutlined } from "@ant-design/icons";
-import Image from "next/image";
+import { useEffect, useState } from "react";
+import { App, Button, Spin } from "antd";
+import { ArrowRightOutlined, PlayCircleFilled } from "@ant-design/icons";
 import Link from "next/link";
 import styles from "./DashboardPage.module.css";
 
-import { getCourses, Course } from "@/services/courseService";
+import { getCourseDetails, getCourses, Course, CourseDetails } from "@/services/courseService";
 import { getMyCourses } from "@/services/enrollmentService";
-import CourseCarousel from "@/components/CourseCarousel";
-import { brand } from "@/lib/brand";
+import { useAuth } from "@/hooks/useAuth";
+import { getLastCourse } from "@/lib/lastCourse";
+import CourseCard, { CourseGrid } from "@/components/course/CourseCard";
+import CourseCover from "@/components/course/CourseCover";
+import ProgressBar from "@/components/course/ProgressBar";
 
-const { Title } = Typography;
-const { Meta } = Card;
+// Cada curso em andamento pede os detalhes ao backend, então o painel mostra só os primeiros
+const MAX_IN_PROGRESS = 4;
+const MAX_SUGGESTIONS = 4;
 
-
-interface MyCourse {
-  enrollmentId: number;
-  cursoId: number;
-  nome: string;
-  miniatura: string | null;
-  cargaHoraria: number;
-  areaConhecimento: {
-    id: number;
-    nome: string;
-  };
+function getNextLesson(course: CourseDetails) {
+  const lessons = [...(course.aulas || [])].sort((a, b) => a.ordemAula - b.ordemAula);
+  return lessons.find((lesson) => !lesson.concluido);
 }
 
+function getNextLink(course: CourseDetails) {
+  const next = getNextLesson(course);
+  return next ? `/aluno/cursos/${course.id}/aula/${next.id}` : `/aluno/cursos/${course.id}`;
+}
 
 export default function AlunoDashboardPage() {
   const { message } = App.useApp();
-  const [inProgressCourses, setInProgressCourses] = useState<MyCourse[]>([]);
-  const [suggestedCourses, setSuggestedCourses] = useState<Course[]>([]);
-  const [loadingInProgress, setLoadingInProgress] = useState(true);
-  const [loadingSuggestions, setLoadingSuggestions] = useState(true);
+  const { user } = useAuth();
+  const [inProgress, setInProgress] = useState<CourseDetails[]>([]);
+  const [suggestions, setSuggestions] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchInProgressCourses = async () => {
-      setLoadingInProgress(true);
+    const fetchInProgress = async () => {
       try {
         const data = await getMyCourses(undefined, false, "desc");
-        setInProgressCourses(data.conteudo || []);
+        const lastCourse = getLastCourse();
+        const ids = (data.conteudo || [])
+          .map((course) => course.cursoId)
+          .sort((a, b) => Number(b === lastCourse) - Number(a === lastCourse))
+          .slice(0, MAX_IN_PROGRESS);
+        setInProgress(await Promise.all(ids.map(getCourseDetails)));
       } catch {
         message.error("Não foi possível carregar os cursos em andamento.");
       } finally {
-        setLoadingInProgress(false);
+        setLoading(false);
       }
     };
 
-    const fetchSuggestedCourses = async () => {
-      setLoadingSuggestions(true);
+    const fetchSuggestions = async () => {
       try {
         const data = await getCourses(undefined, null, "desc", true, false, "popularidade");
-        setSuggestedCourses(data.conteudo || []);
+        setSuggestions((data.conteudo || []).slice(0, MAX_SUGGESTIONS));
       } catch {
         message.error("Não foi possível carregar as sugestões de cursos.");
-      } finally {
-        setLoadingSuggestions(false);
       }
     };
 
-    fetchInProgressCourses();
-    fetchSuggestedCourses();
+    fetchInProgress();
+    fetchSuggestions();
   }, [message]);
-  
-  const renderCourseCarousel = (loading: boolean, courses: (MyCourse | Course)[], isMyCourse: boolean) => {
-    if (loading) {
-      return (
-        <div className={styles.spinContainer}>
-          <Spin />
-        </div>
-      );
-    }
-    
-    if (courses.length === 0) {
-        return <Empty description={isMyCourse ? "Você não está matriculado em nenhum curso no momento." : "Nenhum curso para sugerir no momento."} />;
-    }
 
-    return (
-        <CourseCarousel>
-        {courses.map((course) => {
-          const courseId = isMyCourse ? (course as MyCourse).cursoId : (course as Course).id;
-          return (
-            <div key={courseId} className={styles.carouselItem}>
-              <Link href={`/aluno/cursos/${courseId}`}>
-                <Card
-                  hoverable
-                  className={styles.courseCard}
-                  cover={
-                    <Image
-                      alt={course.nome}
-                      src={course.miniatura || brand.defaultCover}
-                      width={300}
-                      height={170}
-                      style={{ objectFit: "cover" }}
-                    />
-                  }
-                >
-                  <Tag color="blue" className={styles.areaTag}>
-                    {course.areaConhecimento.nome}
-                  </Tag>
-                  <Meta title={course.nome} />
-                  <div className={styles.cardFooter}>
-                    <ClockCircleOutlined /> {course.cargaHoraria} horas
-                  </div>
-                </Card>
-              </Link>
-            </div>
-          );
-        })}
-      </CourseCarousel>
-    );
-  };
-
+  const [current, ...others] = inProgress;
+  const nextLesson = current && getNextLesson(current);
+  const started = !!current?.inscricaoInfo?.aulasConcluidas;
+  const firstName = user?.fullName.split(" ")[0];
 
   return (
     <div className={styles.container}>
-      <Title level={2}>Dashboard do Aluno</Title>
+      <h1>{firstName ? `Olá, ${firstName}` : "Olá"}</h1>
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-            <Title level={3}>Cursos em Andamento</Title>
-            <Link href="/aluno/meus-cursos">
-                <Button type="link">Ver Mais</Button>
+      {loading ? (
+        <div className={styles.loading}><Spin size="large" /></div>
+      ) : current ? (
+        <section className={styles.resume}>
+          <CourseCover course={current} className={styles.resumeCover} />
+          <div className={styles.resumeContent}>
+            <h2>{started ? "Continue de onde parou" : "Comece por aqui"}</h2>
+            <p className={styles.resumeCourse}>{current.nome}</p>
+            {current.aulas?.length === 0 && <p className={styles.resumeLesson}>As aulas deste curso ainda não foram publicadas.</p>}
+            {nextLesson && <p className={styles.resumeLesson}>{started ? "Próxima aula" : "Primeira aula"}: {nextLesson.titulo}</p>}
+            {!!current.inscricaoInfo?.totalAulas && (
+              <ProgressBar
+                className={styles.resumeProgress}
+                done={current.inscricaoInfo.aulasConcluidas}
+                total={current.inscricaoInfo.totalAulas}
+              />
+            )}
+            <Link href={getNextLink(current)} className={styles.resumeButton}>
+              <PlayCircleFilled /> {nextLesson ? (started ? "Assistir próxima aula" : "Assistir primeira aula") : "Abrir curso"}
             </Link>
-        </div>
-        {renderCourseCarousel(loadingInProgress, inProgressCourses, true)}
-      </section>
+          </div>
+        </section>
+      ) : (
+        <section className={styles.empty}>
+          <h2>Escolha seu primeiro curso</h2>
+          <p>Depois da inscrição, a próxima aula aparece aqui.</p>
+          <Link href="/aluno/cursos"><Button type="primary" size="large">Ver catálogo</Button></Link>
+        </section>
+      )}
 
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-            <Title level={3}>Sugestões de Cursos</Title>
-            <Link href="/aluno/cursos">
-                <Button type="link">Ver Mais</Button>
-            </Link>
-        </div>
-        {renderCourseCarousel(loadingSuggestions, suggestedCourses, false)}
-      </section>
+      {others.length > 0 && (
+        <section>
+          <div className={styles.sectionHeader}>
+            <h2>Outros cursos em andamento</h2>
+            <Link href="/aluno/meus-cursos">Ver todos <ArrowRightOutlined /></Link>
+          </div>
+          <div className={styles.others}>
+            {others.map((course) => (
+              <Link key={course.id} href={getNextLink(course)} className={styles.other}>
+                <CourseCover course={course} className={styles.otherCover} />
+                <div>
+                  <h3>{course.nome}</h3>
+                  {!!course.inscricaoInfo?.totalAulas && (
+                    <ProgressBar done={course.inscricaoInfo.aulasConcluidas} total={course.inscricaoInfo.totalAulas} />
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {suggestions.length > 0 && (
+        <section>
+          <div className={styles.sectionHeader}>
+            <h2>Para você conhecer</h2>
+            <Link href="/aluno/cursos">Ver catálogo <ArrowRightOutlined /></Link>
+          </div>
+          <CourseGrid>
+            {suggestions.map((course) => (
+              <CourseCard key={course.id} course={course} href={`/aluno/cursos/${course.id}`} />
+            ))}
+          </CourseGrid>
+        </section>
+      )}
     </div>
   );
 }

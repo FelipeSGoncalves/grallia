@@ -1,118 +1,93 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  Typography,
-  Spin,
-  Empty,
-  App,
-  Card,
-  Tag,
-  Button,
-} from "antd";
-import { ClockCircleOutlined, CheckCircleOutlined } from "@ant-design/icons";
+import { useEffect, useState } from "react";
+import { App, Button, Empty, Input, Spin } from "antd";
+import { ArrowRightOutlined, SearchOutlined } from "@ant-design/icons";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import styles from "./HomePage.module.css";
 
 import { getCourses, Course } from "@/services/courseService";
-import CourseCarousel from "@/components/CourseCarousel";
-import { brand } from "@/lib/brand";
-import heroImage from "@/assets/pessoasLogin.png"; 
+import CourseCard, { CourseGrid } from "@/components/course/CourseCard";
+import heroImage from "@/assets/pessoasLogin.png";
 
-const { Title, Paragraph, Text } = Typography;
-const { Meta } = Card;
+const MAX_COURSES = 8;
 
 export default function HomePage() {
   const { message } = App.useApp();
+  const router = useRouter();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
-    const fetchCourses = async () => {
-      setLoading(true);
-      try {
-        // Busca os cursos mais recentes que estão visíveis para o público
-        const data = await getCourses(undefined, null, "desc", true);
-        setCourses(data.conteudo || []);
-      } catch {
-        message.error("Não foi possível carregar os cursos.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchCourses();
+    // Cursos mais recentes que estão visíveis para o público
+    getCourses(undefined, null, "desc", true)
+      .then((data) => setCourses((data.conteudo || []).slice(0, MAX_COURSES)))
+      .catch(() => message.error("Não foi possível carregar os cursos."))
+      .finally(() => setLoading(false));
   }, [message]);
 
-  const renderCourseCarousel = () => {
-    if (loading) {
-      return <div className={styles.spinContainer}><Spin /></div>;
-    }
-    if (courses.length === 0) {
-      return <Empty description="Nenhum curso disponível no momento." />;
-    }
-    return (
-      <CourseCarousel className={styles.carousel}>
-        {courses.map((course) => (
-          <div key={course.id} className={styles.carouselItem}>
-            <Link href={`/curso/${course.id}`}>
-              <Card
-                hoverable
-                className={styles.courseCard}
-                cover={
-                  <Image
-                    alt={course.nome}
-                    src={course.miniatura || brand.defaultCover}
-                    width={300}
-                    height={170}
-                    style={{ objectFit: "cover" }}
-                  />
-                }
-              >
-                <Tag color="blue" className={styles.areaTag}>
-                  {course.areaConhecimento.nome}
-                </Tag>
-                <Meta title={course.nome} />
-                <div className={styles.cardFooter}>
-                  <ClockCircleOutlined /> {course.cargaHoraria} horas
-                </div>
-              </Card>
-            </Link>
-          </div>
-        ))}
-      </CourseCarousel>
-    );
+  const handleSearch = (event: React.FormEvent) => {
+    event.preventDefault();
+    const term = search.trim();
+    router.push(term ? `/catalogo?busca=${encodeURIComponent(term)}` : "/catalogo");
   };
 
   return (
-    <div className={styles.container}>
-      <section className={styles.heroSection}>
-        <div className={styles.heroImage}>
-          <Image src={heroImage} alt="Ilustração de pessoas estudando online" priority fill sizes="(max-width: 991px) 100vw, 50vw" />
-        </div>
-        <div className={styles.heroText}>
-          <Title level={2}>Boas-vindas à plataforma {brand.name} 🎓</Title>
-          <Paragraph>
-            Aqui você encontra cursos online gratuitos para aprender no seu
-            ritmo. Nosso objetivo é ampliar o acesso ao conhecimento por meio de cursos
-            abertos, acessíveis e certificados, garantindo qualidade e
-            praticidade para todos os participantes.
-          </Paragraph>
-          <div className={styles.benefitsList}>
-            <Text><CheckCircleOutlined /> Cursos online e gratuitos</Text>
-            <Text><CheckCircleOutlined /> Emissão automática de certificados digitais com verificação pública</Text>
-            <Text><CheckCircleOutlined /> Acesso simples, rápido e seguro</Text>
+    <>
+      <section className={styles.hero}>
+        <div className={styles.heroInner}>
+          <div className={styles.heroText}>
+            <h1>Aprenda de graça e saia com certificado</h1>
+            <p>
+              Cursos abertos em vídeo, para fazer no seu ritmo. Ao concluir, você pode receber um certificado
+              digital que qualquer pessoa consegue conferir.
+            </p>
+            <form role="search" className={styles.search} onSubmit={handleSearch}>
+              <Input
+                size="large"
+                aria-label="Buscar cursos"
+                placeholder="O que você quer aprender?"
+                prefix={<SearchOutlined />}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <Button htmlType="submit" type="primary" size="large" className={styles.searchButton}>Buscar</Button>
+            </form>
           </div>
-          <Link href="/catalogo">
-            <Button type="primary" size="large" className={styles.heroButton}>Explorar Cursos</Button>
-          </Link>
+          <div className={styles.heroImage}>
+            <Image src={heroImage} alt="" priority fill sizes="(max-width: 991px) 100vw, 560px" />
+          </div>
         </div>
       </section>
 
-      <section className={styles.coursesSection}>
-        <Title level={3}>Principais Cursos</Title>
-        {renderCourseCarousel()}
+      <section className={styles.courses}>
+        <div className={styles.sectionHeader}>
+          <h2>Cursos para começar</h2>
+          <Link href="/catalogo">Ver todos <ArrowRightOutlined /></Link>
+        </div>
+        {loading ? (
+          <div className={styles.loading}><Spin size="large" /></div>
+        ) : courses.length === 0 ? (
+          <Empty description="Nenhum curso disponível no momento." />
+        ) : (
+          <CourseGrid>
+            {courses.map((course) => (
+              <CourseCard key={course.id} course={course} href={`/curso/${course.id}`} />
+            ))}
+          </CourseGrid>
+        )}
       </section>
-    </div>
+
+      <section className={styles.verify}>
+        <div>
+          <h2>Recebeu um certificado?</h2>
+          <p>Confira pelo código ou pelo arquivo PDF se ele é verdadeiro. Não precisa de conta.</p>
+        </div>
+        <Link href="/verificar-certificado"><Button size="large">Verificar certificado</Button></Link>
+      </section>
+    </>
   );
 }

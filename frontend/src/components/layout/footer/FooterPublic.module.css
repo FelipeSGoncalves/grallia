@@ -1,53 +1,49 @@
 .footer {
-  background-color: var(--cor-fundo-escuro);
-  color: var(--cor-texto-claro-suave);
-  padding: 4px 24px;
+  padding: 32px 24px;
+  border-top: 1px solid var(--cor-rodape-borda);
+  color: var(--cor-rodape-suave);
 }
 
 .container {
-  max-width: 1200px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px 48px;
+  max-width: 1152px;
   margin: 0 auto;
-  width: 100%;
 }
 
 .brand {
-    color: var(--cor-texto-claro) !important;
-    font-weight: 700;
-    margin-bottom: 16px !important;
+  color: var(--cor-rodape-texto);
 }
 
-.description {
-  color: var(--cor-texto-claro-suave);
-  font-size: 15px;
-  line-height: 1.7;
-  max-width: 350px;
+.brand p {
+  margin: 12px 0 0;
+  color: var(--cor-rodape-suave);
 }
 
-.footerTitle {
-  color: var(--cor-texto-claro) !important;
-  margin-bottom: 20px !important;
-  font-weight: 600;
-  font-size: 16px !important;
-  border-bottom: 2px solid var(--cor-destaque-clara);
-  padding-bottom: 8px;
-  display: inline-block;
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
-.footerLink {
-  color: var(--cor-texto-claro-suave);
-  transition: color 0.3s;
-  font-size: 15px;
+.links a {
+  color: var(--cor-rodape-texto);
 }
 
-.footerLink:hover {
-  color: var(--cor-texto-claro);
+.links a:hover {
+  text-decoration: underline;
 }
 
 .copyright {
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid var(--cor-borda-escura);
-  text-align: center;
-  color: var(--cor-texto-claro-suave);
+  flex-basis: 100%;
+  margin: 0;
   font-size: 14px;
+}
+
+@media (max-width: 767px) {
+  .footer {
+    padding: 32px 16px;
+  }
 }

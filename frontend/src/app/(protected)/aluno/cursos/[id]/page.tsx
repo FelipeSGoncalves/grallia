@@ -1,23 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  Typography, Button, Row, Col, List, Spin, Empty, App, Progress, Breadcrumb, Tooltip
-} from "antd";
-import { PlayCircleOutlined, CheckCircleOutlined, DownloadOutlined, HourglassOutlined, CloseCircleOutlined } from "@ant-design/icons";
+import { Button, Spin, Empty, App, Tooltip } from "antd";
+import { PlayCircleOutlined, DownloadOutlined, HourglassOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
-import styles from "./page.module.css";
 
-import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService";
+import { getCourseDetails, CourseDetails } from "@/services/courseService";
 import { enrollInCourse } from "@/services/enrollmentService"; 
 import { generateCertificate } from "@/services/certificateService";
-import { brand } from "@/lib/brand";
+import CourseView from "@/components/course/CourseView";
+import ProgressBar from "@/components/course/ProgressBar";
 
 import { ApiError } from "@/services/api";
-
-const { Title, Paragraph, Text } = Typography;
 
 export default function AlunoCursoPage() {
   const { message } = App.useApp();
@@ -99,7 +94,7 @@ export default function AlunoCursoPage() {
     if (!course || !course.inscricaoInfo?.estaInscrito) {
       return (
         <Button type="primary" size="large" onClick={handleEnroll} loading={actionLoading}>
-          Inscrever-se Gratuitamente
+          Inscrever-se gratuitamente
         </Button>
       );
     }
@@ -111,7 +106,7 @@ export default function AlunoCursoPage() {
       if (status === 'aprovado') {
         return (
           <Button type="primary" size="large" icon={<DownloadOutlined />} onClick={handleGenerateCertificate} loading={actionLoading}>
-            Baixar Certificado
+            Baixar certificado
           </Button>
         );
       }
@@ -120,7 +115,7 @@ export default function AlunoCursoPage() {
         return (
           <Tooltip title="Sua solicitação foi reprovada pela administração. Entre em contato para mais detalhes.">
             <Button type="primary" size="large" icon={<CloseCircleOutlined />} disabled danger>
-              Solicitação Rejeitada
+              Solicitação rejeitada
             </Button>
           </Tooltip>
         );
@@ -129,7 +124,7 @@ export default function AlunoCursoPage() {
       return (
         <Tooltip title="Caso seu certificado tenha sido aprovado ele estará disponível na aba de certificados">
           <Button type="primary" size="large" icon={<HourglassOutlined />} disabled>
-            Concluido
+            Curso concluído
           </Button>
         </Tooltip>
       );
@@ -142,89 +137,33 @@ export default function AlunoCursoPage() {
       : (course.aulas.length > 0 ? `/aluno/cursos/${id}/aula/${course.aulas[0].id}` : '#');
 
     return (
-      <Link href={continueLink} style={{ width: '100%' }}>
+      <Link href={continueLink}>
         <Button type="primary" size="large" icon={<PlayCircleOutlined />} block>
-          Continuar Assistindo
+          Continuar assistindo
         </Button>
       </Link>
     );
   };
 
   if (loading) {
-    return <div className={styles.container}><Spin size="large" /></div>;
+    return <div><Spin size="large" /></div>;
   }
 
   if (!course) {
-    return <div className={styles.container}><Empty description="Curso não encontrado." /></div>;
+    return <div><Empty description="Curso não encontrado." /></div>;
   }
 
-  return (
-    <div className={styles.container}>
-       <Breadcrumb
-        items={[
-          { title: <Link href="/aluno/cursos">Catálogo de Cursos</Link> },
-          { title: course.nome },
-        ]}
-      />
-      <Row gutter={[48, 32]}>
-          <Col xs={24} lg={16}>
-            <Title level={2} style={{ marginBottom: 16 }}>{course.nome}</Title>
-            <Paragraph>{course.descricao}</Paragraph>
-            <Text strong>Professor:</Text> <Text>{course.nomeProfessor}</Text><br/>
-            <Text strong>Carga Horária:</Text> <Text>{course.cargaHoraria} horas</Text><br/>
-            <Text strong>Área:</Text> <Text>{course.areaConhecimento.nome}</Text>
-            
-            {course.inscricaoInfo?.estaInscrito && course.inscricaoInfo.totalAulas > 0 && (
-              <div className={styles.progressSection}>
-                <Title level={4}>Seu Progresso</Title>
-                <Progress percent={Math.round((course.inscricaoInfo.aulasConcluidas / course.inscricaoInfo.totalAulas) * 100)} />
-                <Text>{course.inscricaoInfo.aulasConcluidas} de {course.inscricaoInfo.totalAulas} aulas concluídas.</Text>
-              </div>
-            )}
-          </Col>
+  const enrollment = course.inscricaoInfo?.estaInscrito ? course.inscricaoInfo : null;
 
-          <Col xs={24} lg={8}>
-            <Image
-              src={course.miniatura || brand.defaultCover}
-              alt={`Miniatura do curso ${course.nome}`}
-              width={350}
-              height={200}
-              style={{ width: '100%', height: 'auto', objectFit: 'cover', borderRadius: 'var(--raio-borda-medio)' }}
-              priority
-            />
-            <div className={styles.actionButtonContainer}>
-              {renderActionButtons()}
-            </div>
-          </Col>
-        </Row>
-        <div className={styles.lessonsSection}>
-          <Title level={3}>Conteúdo do Curso</Title>
-          <List
-            bordered
-            dataSource={course.aulas}
-            renderItem={(aula: LessonSummary) => (
-              <List.Item
-                key={aula.id}
-                extra={course.inscricaoInfo?.estaInscrito && aula.concluido ? <CheckCircleOutlined style={{ color: 'var(--cor-sucesso)' }} /> : null}
-              >
-                <List.Item.Meta
-                  title={
-                    course.inscricaoInfo?.estaInscrito ? (
-                      <Link href={`/aluno/cursos/${id}/aula/${aula.id}`}>
-                          {aula.ordemAula}. {aula.titulo}
-                      </Link>
-                    ) : (
-                      <Text>
-                          {aula.ordemAula}. {aula.titulo}
-                      </Text>
-                    )
-                  }
-                />
-              </List.Item>
-            )}
-            locale={{ emptyText: "As aulas deste curso serão disponibilizadas em breve." }}
-          />
-        </div>
-    </div>
+  return (
+    <CourseView
+      course={course}
+      catalogPath="/aluno/cursos"
+      actions={renderActionButtons()}
+      progress={enrollment && enrollment.totalAulas > 0 && (
+        <ProgressBar done={enrollment.aulasConcluidas} total={enrollment.totalAulas} />
+      )}
+      lessonHref={enrollment ? (lesson) => `/aluno/cursos/${id}/aula/${lesson.id}` : undefined}
+    />
   );
 }

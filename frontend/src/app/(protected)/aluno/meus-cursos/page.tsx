@@ -6,26 +6,19 @@ import {
   Col,
   Input,
   Select,
-  Card,
-  List,
   Typography,
   Spin,
   Empty,
-  Tag,
   App,
 } from "antd";
-import { ClockCircleOutlined } from "@ant-design/icons";
-import Image from "next/image";
-import Link from "next/link";
 import styles from "./MeusCursosPage.module.css";
 
 import { getKnowledgeAreas, KnowledgeArea } from "@/services/courseService";
 import { getMyCourses } from "@/services/enrollmentService";
-import { brand } from "@/lib/brand";
+import CourseCard, { CourseGrid } from "@/components/course/CourseCard";
 
 const { Title } = Typography;
 const { Search } = Input;
-const { Meta } = Card;
 
 interface MyCourse {
   enrollmentId: number;
@@ -94,7 +87,7 @@ export default function MeusCursosPage() {
 
   return (
     <div className={styles.container}>
-      <Title level={2}>Meus Cursos</Title>
+      <Title level={2}>Meus cursos</Title>
 
       <div className={styles.filterBar}>
         <Row gutter={[16, 16]} align="bottom">
@@ -156,49 +149,19 @@ export default function MeusCursosPage() {
         <div className={styles.spinContainer}>
           <Spin size="large" />
         </div>
+      ) : filteredCourses.length === 0 ? (
+        <Empty description="Nenhum curso encontrado." />
       ) : (
-        <List
-          grid={{ gutter: 16, xs: 1, sm: 2, md: 3, lg: 4, xl: 4, xxl: 4 }}
-          // 3. IMPORTANTE: Usamos a lista filtrada aqui
-          dataSource={filteredCourses}
-          renderItem={(course) => (
-            <List.Item>
-              <Link href={`/aluno/cursos/${course.cursoId}`}>
-                <Card
-                  hoverable
-                  className={styles.courseCard}
-                  cover={
-                    <Image
-                      alt={course.nome}
-                      src={course.miniatura || brand.defaultCover}
-                      width={300}
-                      height={170}
-                      style={{ objectFit: "cover" }}
-                    />
-                  }
-                >
-                  <Tag color="blue" className={styles.areaTag}>
-                    {course.areaConhecimento.nome}
-                  </Tag>
-                  <Meta title={course.nome} />
-                  <div className={styles.cardFooter}>
-                    <ClockCircleOutlined /> {course.cargaHoraria} horas
-                  </div>
-                  <div className={styles.statusTag}>
-                    {course.concluido ? (
-                      <Tag color="green">Concluído</Tag>
-                    ) : (
-                      <Tag color="processing">Em Andamento</Tag>
-                    )}
-                  </div>
-                </Card>
-              </Link>
-            </List.Item>
-          )}
-          locale={{
-            emptyText: <Empty description="Nenhum curso encontrado." />,
-          }}
-        />
+        <CourseGrid>
+          {filteredCourses.map((course) => (
+            <CourseCard
+              key={course.enrollmentId}
+              course={{ ...course, id: course.cursoId }}
+              href={`/aluno/cursos/${course.cursoId}`}
+              concluido={course.concluido}
+            />
+          ))}
+        </CourseGrid>
       )}
     </div>
   );

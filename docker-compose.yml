@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: mooc
       POSTGRES_USER: ${DB_USER:-postgres}
@@ -14,6 +15,7 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
@@ -48,6 +50,7 @@ services:
       - "8080:8080"
 
   frontend:
+    restart: unless-stopped
     build:
       context: ./frontend
       args:

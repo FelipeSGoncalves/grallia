@@ -22,7 +22,8 @@
     padding: 32px 16px 48px;
   }
 
-  .column {
-    justify-content: flex-start;
+  /* No celular, o formulário vem direto, sem a ilustração antes */
+  .column:first-child {
+    display: none;
   }
 }

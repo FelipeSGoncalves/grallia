@@ -1,19 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  Typography, Button, Row, Col, List, Spin, Empty, App, Space, Breadcrumb
-} from "antd";
-import { LockOutlined } from "@ant-design/icons";
+import { App, Button, Empty, Spin } from "antd";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
-import styles from "../../../(protected)/aluno/cursos/[id]/page.module.css"; 
+import styles from "./page.module.css";
 
-import { getCourseDetails, CourseDetails, LessonSummary } from "@/services/courseService";
-import { brand } from "@/lib/brand";
-
-const { Title, Paragraph, Text } = Typography;
+import { getCourseDetails, CourseDetails } from "@/services/courseService";
+import CourseView from "@/components/course/CourseView";
 
 export default function PublicCoursePage() {
   const { message } = App.useApp();
@@ -59,67 +53,20 @@ export default function PublicCoursePage() {
 
   return (
     <div className={styles.container}>
-      <Breadcrumb
-        items={[
-          { title: <Link href="/catalogo">Catálogo de Cursos</Link> },
-          { title: course.nome },
-        ]}
+      <CourseView
+        course={course}
+        catalogPath="/catalogo"
+        actions={
+          <>
+            <Link href={`/auth/login?redirect=/aluno/cursos/${id}`}>
+              <Button type="primary" size="large">Entrar para se inscrever</Button>
+            </Link>
+            <Link href="/auth/cadastro">
+              <Button size="large">Ainda não tenho cadastro</Button>
+            </Link>
+          </>
+        }
       />
-      <Row gutter={[48, 32]}>
-          <Col xs={24} lg={16}>
-            <Title level={2} style={{ marginBottom: 16 }}>{course.nome}</Title>
-            <Paragraph>{course.descricao}</Paragraph>
-            <Text strong>Professor:</Text> <Text>{course.nomeProfessor}</Text><br/>
-            <Text strong>Carga Horária:</Text> <Text>{course.cargaHoraria} horas</Text><br/>
-            <Text strong>Área:</Text> <Text>{course.areaConhecimento.nome}</Text>
-          </Col>
-
-          {/* Coluna da Direita: Imagem e Botões de Ação */}
-          <Col xs={24} lg={8}>
-            <Image
-              src={course.miniatura || brand.defaultCover}
-              alt={`Miniatura do curso ${course.nome}`}
-              width={350}
-              height={200}
-              style={{ width: '100%', height: 'auto', objectFit: 'cover', borderRadius: 'var(--raio-borda-medio)' }}
-              priority
-            />
-            <div className={styles.actionButtonContainer}>
-              <Space direction="vertical" style={{ width: '100%' }}>
-                  <Link href={`/auth/login?redirect=/aluno/cursos/${id}`} style={{ width: '100%' }}>
-                    <Button type="primary" size="large" block>
-                        Entrar para se Inscrever
-                    </Button>
-                  </Link>
-                  <Link href="/auth/cadastro" style={{ width: '100%' }}>
-                    <Button size="large" block>
-                        Ainda não tenho cadastro
-                    </Button>
-                  </Link>
-              </Space>
-            </div>
-          </Col>
-        </Row>
-        
-        {/* Seção da Lista de Aulas */}
-        <div className={styles.lessonsSection}>
-          <Title level={3}>Conteúdo do Curso</Title>
-          <List
-            bordered
-            dataSource={course.aulas}
-            renderItem={(aula: LessonSummary) => (
-              <List.Item
-                // Ícone de cadeado para indicar que precisa de login
-                extra={<LockOutlined style={{ color: 'var(--cor-texto-suave)' }} />}
-              >
-                <List.Item.Meta
-                  title={<Text disabled>{aula.ordemAula}. {aula.titulo}</Text>}
-                />
-              </List.Item>
-            )}
-            locale={{ emptyText: "As aulas deste curso serão disponibilizadas em breve." }}
-          />
-        </div>
     </div>
   );
 }
