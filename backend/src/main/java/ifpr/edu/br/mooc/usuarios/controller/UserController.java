@@ -9,7 +9,7 @@ public interface UserController {
 
     ResponseEntity<UserResponse> createUser(CreateUserRequest request, HttpServletRequest httpRequest);
 
-    ResponseEntity<UserResponse> updateCurrentUser(UpdateUserRequest request);
+    ResponseEntity<UserResponse> updateCurrentUser(UpdateUserRequest request, HttpServletRequest httpRequest);
 
     ResponseEntity<UserResponse> updateUserStatus(Long userId, UpdateUserStatusRequest request);
 

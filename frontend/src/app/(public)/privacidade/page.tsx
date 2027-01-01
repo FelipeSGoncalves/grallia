@@ -104,9 +104,10 @@ export default function PrivacyPage() {
       <ul>
         <li>Os dados da conta, do estudo e dos certificados ficam enquanto a conta existir.</li>
         <li>
-          Se você pedir a exclusão, apagamos tudo isso. O código e o QR Code dos seus certificados param de funcionar,
+          Você exclui a conta no seu perfil, e apagamos tudo isso na hora. O código e o QR Code dos seus certificados param de funcionar,
           mas o arquivo PDF que você guardou ainda pode ser conferido na página de verificação.
         </li>
+        <li>Se você for professor, os cursos que criou continuam no site, sem o seu nome.</li>
         <li>As cópias de segurança podem manter os dados apagados por até 30 dias.</li>
         <li>O link de nova senha vale por 30 minutos.</li>
       </ul>
@@ -122,7 +123,8 @@ export default function PrivacyPage() {
         <li>a interrupção de um uso com o qual você não concorda.</li>
       </ul>
       <p>
-        O e-mail e a data de nascimento você mesmo corrige no seu perfil. Para o resto, escreva para <PrivacyEmail />,
+        No seu perfil, você baixa uma cópia dos dados, corrige o e-mail e a data de nascimento e exclui a conta. Para o
+        resto, como corrigir o nome, escreva para <PrivacyEmail />,
         de preferência do e-mail da sua conta. Respondemos em até 15 dias. Se a resposta não resolver, você pode
         reclamar à{" "}
         <a href="https://www.gov.br/anpd/pt-br" target="_blank" rel="noopener noreferrer">

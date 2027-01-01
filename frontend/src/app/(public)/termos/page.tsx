@@ -75,7 +75,7 @@ export default function TermsPage() {
 
       <h2>Suspensão e encerramento da conta</h2>
       <p>
-        Você pode pedir o encerramento da conta quando quiser. Podemos suspender contas que não sigam estas regras. Quem
+        Você pode excluir a conta quando quiser, no seu perfil. Podemos suspender contas que não sigam estas regras. Quem
         discordar da suspensão pode pedir uma nova análise por e-mail.
       </p>
 

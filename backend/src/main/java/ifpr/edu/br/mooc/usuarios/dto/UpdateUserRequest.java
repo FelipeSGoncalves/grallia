@@ -17,5 +17,8 @@ public record UpdateUserRequest(
         @NotBlank(message = "{user.email.notblank}")
         @Email(message = "{user.email.invalid}")
         @Size(max = 70, message = "{user.email.size}")
-        String email
+        String email,
+
+        // Só é exigida para trocar o e-mail, que dá acesso à recuperação de senha
+        String currentPassword
 ) {}

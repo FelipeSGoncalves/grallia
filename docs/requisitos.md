@@ -44,6 +44,8 @@ Aplicação web com:
 | RF25 | O Aluno deve poder pedir o perfil de Professor, com formação, área em que quer ensinar, experiência, proposta do primeiro curso e, se tiver, o link do Lattes, LinkedIn ou site. O Administrador aprova ou recusa o pedido e pode retirar o perfil depois. |
 | RF26 | O Professor deve poder criar cursos e aulas e enviá-los para aprovação. |
 | RF27 | O Administrador deve poder aprovar um curso, o que o publica, ou devolvê-lo ao Professor com o motivo. |
+| RF28 | O usuário deve poder baixar uma cópia dos próprios dados e excluir a conta. |
+| RF29 | O Administrador deve poder buscar alunos e professores e corrigir o nome deles. |
 
 ## Requisitos não funcionais
 
@@ -70,7 +72,7 @@ Aplicação web com:
 | RN09 | RF01 | A senha deve ter no mínimo 8 caracteres, com pelo menos uma letra maiúscula, uma minúscula e um número. |
 | RN10 | RF17, RF18 | O painel administrativo só é acessível ao perfil Administrador. |
 | RN11 | RF10 | O progresso do curso é calculado a partir das aulas concluídas. |
-| RN12 | RF15 | Os dados dos certificados emitidos são mantidos permanentemente para auditoria. |
+| RN12 | RF15 | Os dados dos certificados emitidos são mantidos enquanto a conta existir. A exclusão da conta também os apaga, mas o PDF continua válido na verificação por arquivo. |
 | RN13 | RF19 | A sessão autenticada expira após 12 horas. |
 | RN14 | RF12 | O sistema registra a data e hora de inscrição e de conclusão do curso. |
 | RN15 | RF12 | A data de conclusão é gravada uma única vez, quando o curso é concluído, e não pode ser editada. |
@@ -83,3 +85,4 @@ Aplicação web com:
 | RN22 | RF26 | Depois da aprovação, o Professor altera aulas, descrição, área, campus e miniatura sem nova aprovação. Nome e carga horária, que saem no certificado, só mudam pelo Administrador. |
 | RN23 | RF25 | Se o perfil de Professor for retirado, os cursos dele continuam como estão e ficam com o Administrador. |
 | RN24 | RF01 | O cadastro exige o aceite da versão atual dos termos de uso. O sistema guarda a versão e a data. |
+| RN25 | RF28 | Excluir a conta e trocar o e-mail exigem a senha atual. Os cursos do professor excluído ficam com o Administrador, sem o nome dele. A conta de Administrador não pode ser excluída. |

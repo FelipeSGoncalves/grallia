@@ -27,8 +27,8 @@ public class UserSpecification implements Specification<User> {
     public Predicate toPredicate(Root<User> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
         List<Predicate> predicates = new ArrayList<>();
 
-        // Filtro para retornar apenas ALUNOS
-        predicates.add(criteriaBuilder.equal(root.get("userRole"), UserRole.STUDENT));
+        // Alunos e professores. A administração não aparece
+        predicates.add(criteriaBuilder.notEqual(root.get("userRole"), UserRole.ADMIN));
 
         // Filtro por nome (busca parcial, case insensitive)
         if (name != null && !name.isEmpty()) {

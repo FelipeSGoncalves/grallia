@@ -42,11 +42,12 @@ public class UserControllerImpl implements UserController {
     @PutMapping("/me")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UserResponse> updateCurrentUser(
-            @Valid @RequestBody UpdateUserRequest request
+            @Valid @RequestBody UpdateUserRequest request,
+            HttpServletRequest httpRequest
     ) {
         Long userId = currentUserService.getCurrentUserId();
         log.info("Received request to update user data for user id: {}", userId);
-        UserResponse response = userService.updateCurrentUser(userId, request);
+        UserResponse response = userService.updateCurrentUser(userId, request, httpRequest.getRemoteAddr());
         return ResponseEntity.ok(response);
     }
 
