@@ -70,9 +70,9 @@ public class User {
         this.passwordChangedAt = Instant.now();
     }
 
-    public void acceptTerms(String version) {
+    public void acceptTerms(String version, Instant acceptedAt) {
         this.termsVersion = version;
-        this.termsAcceptedAt = Instant.now();
+        this.termsAcceptedAt = acceptedAt;
     }
 
     /**

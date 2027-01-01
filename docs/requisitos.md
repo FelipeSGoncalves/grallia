@@ -45,7 +45,7 @@ Aplicação web com:
 | RF26 | O Professor deve poder criar cursos e aulas e enviá-los para aprovação. |
 | RF27 | O Administrador deve poder aprovar um curso, o que o publica, ou devolvê-lo ao Professor com o motivo. |
 | RF28 | O usuário deve poder baixar uma cópia dos próprios dados e excluir a conta. |
-| RF29 | O Administrador deve poder buscar alunos e professores e corrigir o nome deles. |
+| RF29 | O Administrador deve poder buscar alunos e professores, corrigir o nome e suspender ou reativar a conta deles. |
 
 ## Requisitos não funcionais
 
@@ -86,3 +86,4 @@ Aplicação web com:
 | RN23 | RF25 | Se o perfil de Professor for retirado, os cursos dele continuam como estão e ficam com o Administrador. |
 | RN24 | RF01 | O cadastro exige o aceite da versão atual dos termos de uso. O sistema guarda a versão e a data. |
 | RN25 | RF28 | Excluir a conta e trocar o e-mail exigem a senha atual. Os cursos do professor excluído ficam com o Administrador, sem o nome dele. A conta de Administrador não pode ser excluída. |
+| RN26 | RF01 | Com o envio de e-mails ligado, a conta só é criada depois que a pessoa abre o link enviado e digita a senha do cadastro. O link vale por 24 horas. A tela não revela se o e-mail já tem conta. |

@@ -6,14 +6,14 @@ import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 
 import { errorMessage } from "@/services/api";
-import { correctName, getPeople, Person } from "@/services/userService";
+import { correctName, getPeople, Person, setAccountActive } from "@/services/userService";
 
 import styles from "../solicitacoes/SolicitacoesPage.module.css";
 
 const PAGE_SIZE = 20;
 
 export default function PessoasPage() {
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [people, setPeople] = useState<Person[]>([]);
@@ -56,6 +56,25 @@ export default function PessoasPage() {
     }
   };
 
+  const confirmStatus = (person: Person) => modal.confirm({
+    title: person.active ? `Suspender ${person.fullName}?` : `Reativar ${person.fullName}?`,
+    content: person.active
+      ? "A pessoa sai do site na hora e não consegue mais entrar. Os dados e os certificados continuam guardados."
+      : "A pessoa volta a entrar com a mesma senha.",
+    okText: person.active ? "Suspender" : "Reativar",
+    okButtonProps: { danger: person.active },
+    cancelText: "Cancelar",
+    onOk: async () => {
+      try {
+        await setAccountActive(person.id, !person.active);
+        message.success(person.active ? "Conta suspensa." : "Conta reativada.");
+        await load();
+      } catch (error) {
+        message.error(errorMessage(error, "Não foi possível alterar a conta."));
+      }
+    },
+  });
+
   const columns: ColumnsType<Person> = [
     {
       title: "Pessoa",
@@ -63,13 +82,18 @@ export default function PessoasPage() {
       render: (_, person) => <><strong>{person.fullName}</strong><br />{person.email}</>,
     },
     { title: "Perfil", key: "perfil", render: (_, person) => (person.role === "TEACHER" ? "Professor" : "Aluno") },
-    { title: "Situação", key: "situacao", render: (_, person) => (person.active ? "Ativa" : "Desativada") },
+    { title: "Situação", key: "situacao", render: (_, person) => (person.active ? "Ativa" : "Suspensa") },
     { title: "Desde", key: "desde", render: (_, person) => dayjs(person.createdAt).format("DD/MM/YYYY") },
     {
       title: "Ações",
       key: "acoes",
       render: (_, person) => (
-        <Button onClick={() => { setName(person.fullName); setEditing(person); }}>Corrigir nome</Button>
+        <Space wrap>
+          <Button onClick={() => { setName(person.fullName); setEditing(person); }}>Corrigir nome</Button>
+          <Button danger={person.active} onClick={() => confirmStatus(person)}>
+            {person.active ? "Suspender" : "Reativar"}
+          </Button>
+        </Space>
       ),
     },
   ];

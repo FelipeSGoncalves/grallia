@@ -60,7 +60,7 @@ public class EmailService {
     @EventListener(ApplicationReadyEvent.class)
     public void checkConnection() {
         if (!isEnabled()) {
-            log.info("E-mail desligado: defina MAIL_USERNAME e MAIL_PASSWORD para ligar a recuperação de senha");
+            log.info("E-mail desligado: defina MAIL_USERNAME e MAIL_PASSWORD para ligar a confirmação do cadastro e a recuperação de senha");
             return;
         }
         String server = mailSender.getHost() + ":" + mailSender.getPort();

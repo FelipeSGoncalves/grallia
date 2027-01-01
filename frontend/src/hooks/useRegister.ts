@@ -19,6 +19,8 @@ export interface RegisterPayload {
 
 export function useRegister() {
   const [loading, setLoading] = useState(false);
+  // Preenchido quando falta a pessoa confirmar o e-mail
+  const [emailSentTo, setEmailSentTo] = useState<string | null>(null);
   const [messageApi, contextHolder] = message.useMessage();
 
   const submit = async (values: RegisterPayload) => {
@@ -51,7 +53,12 @@ export function useRegister() {
       };
 
       // 📌 Faz o cadastro
-      await registerUser(payload);
+      const created = await registerUser(payload);
+      if (!created) {
+        setEmailSentTo(payload.email);
+        window.scrollTo({ top: 0 });
+        return;
+      }
 
       // Login automático
       await login({
@@ -91,5 +98,5 @@ export function useRegister() {
     }
   };
 
-  return { submit, loading, contextHolder };
+  return { submit, loading, contextHolder, emailSentTo };
 }

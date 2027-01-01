@@ -95,3 +95,8 @@ export async function getPeople(filter: { name?: string; email?: string }, page:
 export async function correctName(userId: number, fullName: string) {
   return apiRequest<UserDetails>(`/users/${userId}/name`, { method: "PATCH", body: JSON.stringify({ fullName }) });
 }
+
+/** Suspender encerra as sessões da pessoa na hora. */
+export async function setAccountActive(userId: number, active: boolean) {
+  return apiRequest<UserDetails>(`/users/${userId}/status`, { method: "PATCH", body: JSON.stringify({ active }) });
+}

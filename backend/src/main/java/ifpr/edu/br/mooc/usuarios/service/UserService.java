@@ -20,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Optional;
 
 @Service
@@ -39,7 +40,7 @@ public class UserService implements UserLookup {
         User user = userMapper.toEntity(request);
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setUserRole(UserRole.STUDENT);
-        user.acceptTerms(request.acceptedTermsVersion());
+        user.acceptTerms(request.acceptedTermsVersion(), Instant.now());
 
         User savedUser = userRepository.save(user);
         log.info("User created successfully with id: {}", savedUser.getId());

@@ -9,6 +9,7 @@ import ifpr.edu.br.mooc.usuarios.repository.PasswordResetRepository;
 import ifpr.edu.br.mooc.usuarios.repository.UserRepository;
 import ifpr.edu.br.mooc.usuarios.security.LoginAttemptService;
 import ifpr.edu.br.mooc.usuarios.security.PasswordResetAttemptService;
+import ifpr.edu.br.mooc.usuarios.security.SecretToken;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,14 +18,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 
 @Service
 @RequiredArgsConstructor
@@ -40,7 +35,6 @@ public class PasswordResetService {
     private final PasswordResetAttemptService attemptService;
     private final LoginAttemptService loginAttemptService;
     private final TaskExecutor applicationTaskExecutor;
-    private final SecureRandom random = new SecureRandom();
 
     @Value("${frontend.base-url}")
     private String frontendBaseUrl;
@@ -61,7 +55,7 @@ public class PasswordResetService {
 
     @Transactional
     public void confirm(String token, String newPassword) {
-        PasswordReset reset = passwordResetRepository.findByTokenHash(hash(token))
+        PasswordReset reset = passwordResetRepository.findByTokenHash(SecretToken.hash(token))
                 .filter(found -> found.getExpiresAt().isAfter(Instant.now()))
                 .orElseThrow(PasswordResetService::invalidLink);
         User user = userRepository.findById(reset.getUserId())
@@ -77,8 +71,8 @@ public class PasswordResetService {
 
     private void sendLink(User user) {
         try {
-            String token = newToken();
-            passwordResetRepository.replace(user.getId(), hash(token), Instant.now().plus(VALIDITY));
+            String token = SecretToken.generate();
+            passwordResetRepository.replace(user.getId(), SecretToken.hash(token), Instant.now().plus(VALIDITY));
 
             // Depois do "#", o código não vai para o servidor do site nem para os logs dele
             String link = frontendBaseUrl + "/auth/nova-senha#" + token;
@@ -86,21 +80,6 @@ public class PasswordResetService {
             log.info("Password reset link sent to user id: {}", user.getId());
         } catch (RuntimeException e) {
             log.error("Failed to send password reset link to user id: {}. {}", user.getId(), e.getMessage());
-        }
-    }
-
-    private String newToken() {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    private static String hash(String token) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(token.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
         }
     }
 

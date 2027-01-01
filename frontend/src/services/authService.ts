@@ -41,11 +41,25 @@ export async function getSession(): Promise<SessionUser | null> {
   return data || null;
 }
 
-export async function registerUser(payload: RegisterPayload) {
-  return apiRequest<unknown>("/users/register", {
+/**
+ * Devolve true se a conta já foi criada, ou false se falta confirmar o e-mail.
+ */
+export async function registerUser(payload: RegisterPayload): Promise<boolean> {
+  return Boolean(await apiRequest<unknown>("/users/register", {
     method: "POST",
     body: JSON.stringify(payload),
+  }));
+}
+
+/**
+ * Cria a conta a partir do link do e-mail e já abre a sessão.
+ */
+export async function confirmRegistration(token: string, password: string): Promise<SessionUser> {
+  const data = await apiRequest<{ user: SessionUser }>("/auth/registration/confirm", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
   });
+  return data.user;
 }
 
 /**

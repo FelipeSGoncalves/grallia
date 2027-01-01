@@ -64,6 +64,7 @@ public class SecurityConfig {
                                 "/auth/session",
                                 "/auth/password-reset",
                                 "/auth/password-reset/confirm",
+                                "/auth/registration/confirm",
                                 // Só respondem com API_DOCS_ENABLED=true
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",

@@ -51,6 +51,6 @@ A lista de cursos concluídos com o status do certificado também fica em `certi
 
 ## E-mails
 
-`usuarios` define a interface `PasswordResetMailer`, e `notificacoes` a implementa com o texto e o envio do link de nova senha. Não é um evento porque a tela precisa saber na hora se o e-mail está ligado.
+`usuarios` define as interfaces `RegistrationMailer` e `PasswordResetMailer`, e `notificacoes` as implementa com o texto e o envio dos links de cadastro e de nova senha. Não é um evento porque a tela precisa saber na hora se o e-mail está ligado.
 
 Para enviar um e-mail novo, siga um dos dois caminhos: reagir a um evento do outro módulo ou implementar uma interface dele. Se for um módulo novo, inclua-o em `allowedDependencies` de `notificacoes`.

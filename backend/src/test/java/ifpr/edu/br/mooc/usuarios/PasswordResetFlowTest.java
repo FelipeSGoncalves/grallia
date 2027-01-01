@@ -1,16 +1,8 @@
 package ifpr.edu.br.mooc.usuarios;
 
-import com.icegreen.greenmail.util.GreenMail;
-import com.icegreen.greenmail.util.GreenMailUtil;
-import com.icegreen.greenmail.util.ServerSetup;
 import jakarta.mail.internet.MimeMessage;
-import ifpr.edu.br.mooc.IntegrationTest;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.Locale;
@@ -28,38 +20,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Recuperação de senha com um servidor SMTP de verdade, em memória.
  */
-class PasswordResetFlowTest extends IntegrationTest {
+class PasswordResetFlowTest extends MailIntegrationTest {
 
     private static final String NEW_PASSWORD = "NovaSenha123";
     private static final Pattern LINK = Pattern.compile("http://localhost:3000/auth/nova-senha#([\\w-]{43})");
-
-    private static final GreenMail SMTP = new GreenMail(new ServerSetup(0, null, ServerSetup.PROTOCOL_SMTP));
-
-    static {
-        SMTP.setUser("plataforma@teste.com", "plataforma@teste.com", "senha-de-app");
-        SMTP.start();
-    }
-
-    @DynamicPropertySource
-    static void mail(DynamicPropertyRegistry registry) {
-        registry.add("spring.mail.host", () -> "localhost");
-        registry.add("spring.mail.port", () -> SMTP.getSmtp().getPort());
-        registry.add("spring.mail.username", () -> "plataforma@teste.com");
-        registry.add("spring.mail.password", () -> "senha-de-app");
-        // O STARTTLS continua obrigatório, mas o certificado do servidor de teste é autoassinado
-        registry.add("spring.mail.properties.mail.smtp.ssl.trust", () -> "*");
-        registry.add("spring.mail.properties.mail.smtp.ssl.checkserveridentity", () -> "false");
-    }
-
-    @BeforeEach
-    void clearInbox() throws Exception {
-        SMTP.purgeEmailFromAllMailboxes();
-    }
-
-    @AfterAll
-    static void stopSmtp() {
-        SMTP.stop();
-    }
 
     @Test
     void linkTrocaASenhaUmaVezEEncerraAsSessoesAbertas() throws Exception {
@@ -169,14 +133,9 @@ class PasswordResetFlowTest extends IntegrationTest {
         return matcher.group(1);
     }
 
-    private String bodyOf(MimeMessage message) {
-        return GreenMailUtil.getWholeMessage(message).replace("=\r\n", "").replace("=3D", "=");
-    }
-
     private MimeMessage requestMail(String email) throws Exception {
         request(email).andExpect(status().isAccepted());
-        assertTrue(SMTP.waitForIncomingEmail(10_000, 1), "o e-mail deve chegar");
-        return SMTP.getReceivedMessages()[0];
+        return receivedMail();
     }
 
     private ResultActions request(String email) throws Exception {
