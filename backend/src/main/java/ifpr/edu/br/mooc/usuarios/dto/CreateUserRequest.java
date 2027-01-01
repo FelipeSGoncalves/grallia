@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 public record CreateUserRequest(
         @NotBlank(message = "{user.fullName.notblank}")
-        @Size(min = 3, max = 255, message = "{user.fullName.size}")
+        @Size(min = 3, max = 100, message = "{user.fullName.size}")
         String fullName,
 
         @NotBlank(message = "{user.cpf.notblank}")
@@ -20,9 +20,11 @@ public record CreateUserRequest(
 
         @NotBlank(message = "{user.email.notblank}")
         @Email(message = "{user.email.invalid}")
+        @Size(max = 70, message = "{user.email.size}")
         String email,
 
         @NotBlank(message = "{user.password.notblank}")
+        @Size(max = 72, message = "{user.password.size}")
         @Pattern(
                 regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$",
                 message = "{user.password.pattern}"

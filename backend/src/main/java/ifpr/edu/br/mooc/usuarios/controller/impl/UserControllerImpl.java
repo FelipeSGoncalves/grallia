@@ -6,6 +6,8 @@ import ifpr.edu.br.mooc.usuarios.controller.UserController;
 import ifpr.edu.br.mooc.usuarios.dto.*;
 import ifpr.edu.br.mooc.usuarios.repository.UserSpecification;
 import ifpr.edu.br.mooc.usuarios.service.UserService;
+import ifpr.edu.br.mooc.usuarios.security.RegistrationAttemptService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,10 +26,14 @@ public class UserControllerImpl implements UserController {
 
     private final UserService userService;
     private final CurrentUserService currentUserService;
+    private final RegistrationAttemptService registrationAttemptService;
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody CreateUserRequest request) {
-        log.info("Received request to create user with email: {}", request.email());
+    public ResponseEntity<UserResponse> createUser(
+            @Valid @RequestBody CreateUserRequest request,
+            HttpServletRequest httpRequest
+    ) {
+        registrationAttemptService.registerAttempt(httpRequest.getRemoteAddr());
         UserResponse response = userService.createUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

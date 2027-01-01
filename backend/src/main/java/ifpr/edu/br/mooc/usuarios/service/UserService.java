@@ -33,8 +33,6 @@ public class UserService implements UserLookup {
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
-        log.info("Creating new user with email: {}", request.email());
-
         validateNewUser(request);
 
         String cleanCpf = request.cpf().replaceAll("[^0-9]", "");

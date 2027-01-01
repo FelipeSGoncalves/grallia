@@ -38,7 +38,6 @@ public class AuthControllerImpl implements AuthController {
             @Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest
     ) {
-        log.info("Login request received for email: {}", request.email());
         LoginResponse response = authService.authenticate(request, httpRequest.getRemoteAddr());
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE,
