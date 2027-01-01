@@ -1,6 +1,6 @@
 package ifpr.edu.br.mooc.usuarios.security;
 
-import ifpr.edu.br.mooc.exceptions.TooManyRequestsException;
+import ifpr.edu.br.mooc.exceptions.base.TooManyRequestsException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;

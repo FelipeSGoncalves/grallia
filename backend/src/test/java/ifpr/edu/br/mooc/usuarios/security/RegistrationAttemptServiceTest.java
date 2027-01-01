@@ -1,6 +1,6 @@
 package ifpr.edu.br.mooc.usuarios.security;
 
-import ifpr.edu.br.mooc.exceptions.TooManyRequestsException;
+import ifpr.edu.br.mooc.exceptions.base.TooManyRequestsException;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
