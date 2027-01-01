@@ -21,7 +21,7 @@ public class PasswordConfirmation {
         loginAttemptService.registerAttempt(user.getEmail(), clientIp);
         // Não é 401: a sessão continua válida, e o site levaria a pessoa para o login
         if (password == null || !passwordEncoder.matches(password, user.getPassword())) {
-            throw new BadRequestException("Senha atual incorreta.");
+            throw new BadRequestException("Senha incorreta.");
         }
         loginAttemptService.registerSuccess(user.getEmail(), clientIp);
     }

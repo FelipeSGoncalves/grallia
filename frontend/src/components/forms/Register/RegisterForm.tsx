@@ -1,6 +1,6 @@
 "use client";
 
-import { Form, Input, Button, Checkbox, Typography, DatePicker } from "antd";
+import { Alert, Form, Input, Button, Checkbox, Typography, DatePicker } from "antd";
 import dayjs from "dayjs";
 import Link from "next/link";
 import {
@@ -14,7 +14,27 @@ import { useRegister } from "@/hooks/useRegister";
 
 export default function RegisterForm() {
   const [form] = Form.useForm();
-  const { submit, loading, contextHolder } = useRegister();
+  const { submit, loading, contextHolder, emailSentTo } = useRegister();
+
+  if (emailSentTo) {
+    return (
+      <div className={styles.container}>
+        <Typography.Title level={2} className={styles.title}>
+          Confira o seu e-mail
+        </Typography.Title>
+        <Alert
+          type="info"
+          showIcon
+          message={<>Enviamos uma mensagem para <strong>{emailSentTo}</strong></>}
+          description="Abra o link dela e digite a sua senha para criar a conta. O link vale por 24 horas."
+        />
+        <Typography.Paragraph className={styles.helper}>
+          Não chegou em alguns minutos? Veja a caixa de spam ou confira se o endereço está certo e{" "}
+          <a href="/auth/cadastro" className={styles.link}>faça o cadastro de novo</a>.
+        </Typography.Paragraph>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>

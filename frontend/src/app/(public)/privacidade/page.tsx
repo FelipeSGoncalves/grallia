@@ -84,7 +84,8 @@ export default function PrivacyPage() {
           .
         </li>
         <li>
-          <strong>Serviço de e-mail:</strong> recebe o seu endereço de e-mail para entregar o link de nova senha.
+          <strong>Serviço de e-mail:</strong> recebe o seu endereço de e-mail para entregar os links de confirmação do cadastro e
+          de nova senha.
         </li>
         <li>
           <strong>Cloudflare:</strong> protege o site e faz a ligação entre o seu navegador e o nosso servidor. Por
@@ -109,6 +110,7 @@ export default function PrivacyPage() {
         </li>
         <li>Se você for professor, os cursos que criou continuam no site, sem o seu nome.</li>
         <li>As cópias de segurança podem manter os dados apagados por até 30 dias.</li>
+        <li>Um cadastro sem o e-mail confirmado é apagado em cerca de 24 horas.</li>
         <li>O link de nova senha vale por 30 minutos.</li>
       </ul>
 

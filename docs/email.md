@@ -1,8 +1,8 @@
 # Envio de e-mails
 
-A plataforma envia e-mails por SMTP. Hoje o único é o link de recuperação de senha ("Esqueci minha senha", na tela de login).
+A plataforma envia e-mails por SMTP. Hoje são dois: a confirmação do cadastro e o link de recuperação de senha ("Esqueci minha senha", na tela de login).
 
-O envio é opcional. Sem `MAIL_USERNAME` e `MAIL_PASSWORD`, o resto do sistema funciona normalmente e a tela de recuperação avisa que ela não está ativada.
+O envio é opcional. Sem `MAIL_USERNAME` e `MAIL_PASSWORD`, a conta é criada sem confirmar o e-mail e a tela de recuperação avisa que ela não está ativada. **Em um site aberto ao público, ligue o envio**: sem ele, qualquer pessoa cria contas com o e-mail de outra.
 
 ## Gmail, com senha de app
 
@@ -43,6 +43,14 @@ O Gmail pessoal tem um limite de cerca de [500 e-mails por dia](https://support.
 | `MAIL_FROM` | o mesmo de `MAIL_USERNAME` | Remetente, quando o login não é um endereço de e-mail |
 
 A conexão é sempre criptografada. O nome do remetente é o `BRAND_NAME`. Se a senha tiver `$`, `#` ou espaços, coloque-a entre aspas simples no `.env`.
+
+## Como funciona a confirmação do cadastro
+
+- A conta só é criada quando a pessoa abre o link e digita a senha do cadastro. O link vale por 24 horas.
+- A senha é pedida de novo para que ninguém ganhe uma conta no e-mail de outra pessoa só porque ela clicou no link.
+- A tela responde igual se o e-mail já tiver conta. O dono recebe um aviso com o link para criar uma nova senha.
+- São aceitos até 3 cadastros por e-mail e 60 por IP a cada hora.
+- Para reenviar, a pessoa faz o cadastro de novo.
 
 ## Como funciona a recuperação de senha
 

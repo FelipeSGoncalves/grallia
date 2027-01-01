@@ -7,6 +7,7 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | Tabela | Finalidade |
 |---|---|
 | `usuario` | Usuários do sistema (Aluno, Professor ou Administrador) |
+| `cadastro_pendente` | Cadastros que esperam a confirmação do e-mail |
 | `recuperacao_senha` | Pedido de nova senha em aberto, um por usuário |
 | `pedido_professor` | Pedido do aluno para virar professor, um por usuário |
 | `campus` | Campi de origem dos cursos |
@@ -34,6 +35,9 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | ativo | BOOLEAN | DEFAULT TRUE | Exclusão lógica |
 | termos_versao / termos_aceitos_em | VARCHAR(10) / TIMESTAMPTZ | NULL | Versão dos termos de uso aceita no cadastro e quando. Nulos nas contas antigas |
 | criado_em / atualizado_em | TIMESTAMP | | Auditoria |
+
+### cadastro_pendente
+Tem os dados do cadastro (`nome_completo`, `data_nascimento`, `email`, `senha`, `termos_versao` e `criado_em`), o `token_hash`, que é a PK, e `expira_em`. A linha sai na confirmação ou quando vence, em 24 horas. O mesmo e-mail pode ter mais de uma.
 
 ### recuperacao_senha
 | Campo | Tipo | Restrições | Descrição |
@@ -149,4 +153,4 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 | aprovacao_automatica | BOOLEAN | NOT NULL, DEFAULT FALSE | Aprova as solicitações sem passar pelo administrador |
 | ativada_em / desativada_em | TIMESTAMP | NULL | Última mudança |
 
-As colunas acima já consideram as migrations V1 a V14. Desde a V14, excluir um usuário apaga também as inscrições, o progresso, as solicitações e os certificados dele. A chave pública saiu da tabela na V7 e fica só no servidor. O CPF saiu na V12. Na dúvida, prevalece o SQL.
+As colunas acima já consideram as migrations V1 a V15. Desde a V14, excluir um usuário apaga também as inscrições, o progresso, as solicitações e os certificados dele. A chave pública saiu da tabela na V7 e fica só no servidor. O CPF saiu na V12. Na dúvida, prevalece o SQL.

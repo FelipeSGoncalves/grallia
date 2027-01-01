@@ -63,6 +63,13 @@ public class AuthService {
             throw new UserNotActiveException();
         }
 
+        return openSession(user);
+    }
+
+    /**
+     * Gera o token de quem já provou ser o dono da conta.
+     */
+    public LoginResponse openSession(User user) {
         // Generate JWT token with user information
         String accessToken = jwtUtils.generateToken(user);
         Long expiresIn = jwtUtils.getExpirationTime();

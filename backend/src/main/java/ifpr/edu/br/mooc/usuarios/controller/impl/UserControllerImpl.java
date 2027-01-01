@@ -6,7 +6,7 @@ import ifpr.edu.br.mooc.usuarios.controller.UserController;
 import ifpr.edu.br.mooc.usuarios.dto.*;
 import ifpr.edu.br.mooc.usuarios.repository.UserSpecification;
 import ifpr.edu.br.mooc.usuarios.service.UserService;
-import ifpr.edu.br.mooc.usuarios.security.RegistrationAttemptService;
+import ifpr.edu.br.mooc.usuarios.service.RegistrationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,16 +26,17 @@ public class UserControllerImpl implements UserController {
 
     private final UserService userService;
     private final CurrentUserService currentUserService;
-    private final RegistrationAttemptService registrationAttemptService;
+    private final RegistrationService registrationService;
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> createUser(
             @Valid @RequestBody CreateUserRequest request,
             HttpServletRequest httpRequest
     ) {
-        registrationAttemptService.registerAttempt(httpRequest.getRemoteAddr());
-        UserResponse response = userService.createUser(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return registrationService.register(request, httpRequest.getRemoteAddr())
+                .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response))
+                // Falta confirmar o e-mail
+                .orElseGet(() -> ResponseEntity.accepted().build());
     }
 
     @Override
