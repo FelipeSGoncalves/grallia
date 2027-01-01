@@ -18,6 +18,9 @@ public interface CertificateRepository extends JpaRepository<Certificate, String
         return certificates.isEmpty() ? Optional.empty() : Optional.of(certificates.get(0));
     }
 
+    @Query("SELECT c FROM Certificate c WHERE c.enrollment.userId = :userId ORDER BY c.createdAt")
+    List<Certificate> findByUserId(@Param("userId") Long userId);
+
     boolean existsByEnrollmentId(Long enrollmentId);
 
     Optional<Certificate> findByDocumentHash(String documentHash);

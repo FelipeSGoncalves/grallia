@@ -18,6 +18,7 @@ import { EditOutlined, MailOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import styles from "./PerfilPage.module.css";
 
+import MyDataCard from "@/components/profile/MyDataCard";
 import TeacherRequestCard from "@/components/profile/TeacherRequestCard";
 import { getCurrentUserDetails, updateCurrentUser, UserDetails } from "@/services/userService";
 import { ApiError } from "@/services/api";
@@ -35,6 +36,7 @@ export default function PerfilPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
+  const typedEmail = Form.useWatch("email", form);
 
   // Busca os dados ao carregar a página
   const fetchUserData = useCallback(async () => {
@@ -60,6 +62,7 @@ export default function PerfilPage() {
       form.setFieldsValue({
         email: user.email,
         birthDate: dayjs(user.birthDate),
+        currentPassword: undefined,
       });
       setIsModalOpen(true);
     }
@@ -74,6 +77,7 @@ export default function PerfilPage() {
       const payload = {
         email: values.email,
         birthDate: values.birthDate.format("YYYY-MM-DD"),
+        currentPassword: values.currentPassword,
       };
 
       const updatedUser = await updateCurrentUser(payload);
@@ -140,6 +144,7 @@ export default function PerfilPage() {
       </Card>
 
       <TeacherRequestCard isTeacher={user.role === "TEACHER"} />
+      <MyDataCard isTeacher={user.role === "TEACHER"} />
 
       {/* Modal de Edição */}
       <Modal
@@ -162,6 +167,17 @@ export default function PerfilPage() {
           >
             <Input prefix={<MailOutlined />} placeholder="seu@email.com" />
           </Form.Item>
+
+          {typedEmail !== undefined && typedEmail !== user.email && (
+            <Form.Item
+              name="currentPassword"
+              label="Senha atual"
+              extra="Pedimos a senha para trocar o e-mail, porque ele dá acesso à conta."
+              rules={[{ required: true, message: 'Digite a sua senha atual.' }]}
+            >
+              <Input.Password autoComplete="current-password" />
+            </Form.Item>
+          )}
 
           <Form.Item
             name="birthDate"

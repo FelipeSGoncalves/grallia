@@ -4,6 +4,7 @@ import ifpr.edu.br.mooc.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.contains;
@@ -19,6 +20,12 @@ class UserFlowTest extends IntegrationTest {
         User student = createUser(UserRole.STUDENT);
         User other = createUser(UserRole.STUDENT);
         String email = "novo-" + student.getEmail();
+
+        Map<String, Object> withoutPassword = new HashMap<>(profile("Nome Novo", email));
+        withoutPassword.remove("currentPassword");
+        call(HttpMethod.PUT, "/users/me", student, withoutPassword).andExpect(status().isBadRequest());
+        withoutPassword.put("email", student.getEmail());
+        call(HttpMethod.PUT, "/users/me", student, withoutPassword).andExpect(status().isOk());
 
         call(HttpMethod.PUT, "/users/me", student, profile("Nome Novo", email))
                 .andExpect(status().isOk())
@@ -64,6 +71,6 @@ class UserFlowTest extends IntegrationTest {
     }
 
     private Map<String, Object> profile(String name, String email) {
-        return Map.of("fullName", name, "birthDate", "1999-12-31", "email", email);
+        return Map.of("fullName", name, "birthDate", "1999-12-31", "email", email, "currentPassword", PASSWORD);
     }
 }

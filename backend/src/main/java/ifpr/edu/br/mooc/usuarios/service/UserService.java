@@ -11,6 +11,7 @@ import ifpr.edu.br.mooc.usuarios.exception.DuplicateEmailException;
 import ifpr.edu.br.mooc.usuarios.mapper.UserMapper;
 import ifpr.edu.br.mooc.usuarios.repository.UserRepository;
 import ifpr.edu.br.mooc.usuarios.repository.UserSpecification;
+import ifpr.edu.br.mooc.usuarios.security.PasswordConfirmation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -29,6 +30,7 @@ public class UserService implements UserLookup {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordConfirmation passwordConfirmation;
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
@@ -46,13 +48,13 @@ public class UserService implements UserLookup {
     }
 
     @Transactional
-    public UserResponse updateCurrentUser(Long userId, UpdateUserRequest request) {
+    public UserResponse updateCurrentUser(Long userId, UpdateUserRequest request, String clientIp) {
         log.info("Updating user data for user id: {}", userId);
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
 
-        validateUpdateUser(user, request);
+        validateUpdateUser(user, request, clientIp);
 
         userMapper.updateEntityFromDto(request, user);
 
@@ -115,8 +117,9 @@ public class UserService implements UserLookup {
         }
     }
 
-    private void validateUpdateUser(User user, UpdateUserRequest request) {
+    private void validateUpdateUser(User user, UpdateUserRequest request, String clientIp) {
         if (!user.getEmail().equals(request.email())) {
+            passwordConfirmation.require(user, request.currentPassword(), clientIp);
             userRepository.findByEmail(request.email())
                     .ifPresent(existingUser -> { throw new DuplicateEmailException();});
         }

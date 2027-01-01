@@ -31,6 +31,7 @@ public interface UserMapper {
     @Mapping(target = "termsAcceptedAt", ignore = true)
     void updateEntityFromDto(UpdateUserRequest dto, @MappingTarget User user);
 
+    @Mapping(target = "role", source = "userRole")
     UserListResponse toListResponse(User user);
 
     @Mapping(target = "role", source = "userRole")

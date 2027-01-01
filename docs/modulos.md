@@ -38,6 +38,11 @@ Os outros módulos consultam os cursos por `CourseLookup`. Só `catalogo` altera
 
 O `ModulesTest` não enxerga consultas SQL. Um módulo não deve ler a tabela de outro em uma consulta nativa.
 
+## Dados pessoais
+
+- **Ao excluir uma conta**, o banco apaga o que é da pessoa (migration V14). `AccountService` publica `UserDeletedEvent` antes, e `catalogo` tira o nome do professor dos cursos.
+- **No arquivo com os dados da pessoa**, cada módulo entrega a própria parte implementando `PersonalDataSource`, de `usuarios`. Um módulo que passe a guardar dados de pessoas precisa fazer o mesmo e incluir a exclusão em cascata.
+
 ## Conclusão do curso e certificado
 
 Ao concluir um curso, `LessonProgressService` publica `CourseCompletedEvent`, e o módulo `certificados` abre a solicitação. Isso acontece na mesma transação: se a solicitação falhar, a conclusão também é desfeita.
