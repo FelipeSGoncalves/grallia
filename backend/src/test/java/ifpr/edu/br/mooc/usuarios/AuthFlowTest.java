@@ -6,6 +6,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,7 +19,7 @@ class AuthFlowTest extends IntegrationTest {
 
     @Test
     void cadastroCriaAlunoQueConsegueEntrar() throws Exception {
-        Map<String, Object> form = registration("52998224725", "cadastro@teste.com");
+        Map<String, Object> form = registration("cadastro@teste.com");
         // Tentar virar admin pelo cadastro não pode funcionar
         form.put("userRole", "ADMIN");
         form.put("role", "ADMIN");
@@ -30,20 +31,19 @@ class AuthFlowTest extends IntegrationTest {
                 .andExpect(cookie().httpOnly("jwt_token", true))
                 .andExpect(jsonPath("$.user.role").value("STUDENT"));
 
-        call(HttpMethod.POST, "/users/register", null, registration("11144477735", "cadastro@teste.com"))
-                .andExpect(status().isConflict());
-        call(HttpMethod.POST, "/users/register", null, registration("52998224725", "outro@teste.com"))
+        call(HttpMethod.POST, "/users/register", null, registration("cadastro@teste.com"))
                 .andExpect(status().isConflict());
     }
 
     @Test
-    void cadastroRecusaCpfInvalidoESenhaFraca() throws Exception {
-        Map<String, Object> form = registration("12345678900", "invalido@teste.com");
+    void cadastroRecusaMenorDeIdadeESenhaFraca() throws Exception {
+        Map<String, Object> form = registration("invalido@teste.com");
         form.put("password", "fraca");
+        form.put("birthDate", LocalDate.now().minusYears(17).toString());
 
         call(HttpMethod.POST, "/users/register", null, form)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.cpf").exists())
+                .andExpect(jsonPath("$.errors.birthDate").exists())
                 .andExpect(jsonPath("$.errors.password").exists());
     }
 
@@ -118,10 +118,9 @@ class AuthFlowTest extends IntegrationTest {
         return call(HttpMethod.POST, "/auth/login", null, Map.of("email", email, "password", password));
     }
 
-    private Map<String, Object> registration(String cpf, String email) {
+    private Map<String, Object> registration(String email) {
         return new HashMap<>(Map.of(
                 "fullName", "Aluno Novo",
-                "cpf", cpf,
                 "birthDate", "2000-01-01",
                 "email", email,
                 "password", PASSWORD

@@ -6,11 +6,10 @@ import { message } from "antd";
 
 import { registerUser, login } from "@/services/authService";
 import { ApiError } from "@/services/api";
-import { isValidCPF, isValidBirthDate, sanitizeCPF, passwordMatch } from "@/components/forms/Register/validators";
+import { isAdult, isValidBirthDate, passwordMatch } from "@/components/forms/Register/validators";
 
 export interface RegisterPayload {
   fullName: string;
-  cpf: string;
   email: string;
   password: string;
   confirmPassword: string;
@@ -26,13 +25,13 @@ export function useRegister() {
       setLoading(true);
 
       // 🔍 Validações antes do fetch
-      if (!isValidCPF(values.cpf)) {
-        messageApi.error("CPF inválido.");
+      if (!isValidBirthDate(values.birthDate)) {
+        messageApi.error("Data de nascimento inválida.");
         return;
       }
 
-      if (!isValidBirthDate(values.birthDate)) {
-        messageApi.error("Data de nascimento inválida.");
+      if (!isAdult(values.birthDate)) {
+        messageApi.error("A plataforma é só para maiores de 18 anos.");
         return;
       }
 
@@ -44,7 +43,6 @@ export function useRegister() {
       // monta payload final
       const payload = {
         fullName: values.fullName.trim(),
-        cpf: sanitizeCPF(values.cpf),
         email: values.email.trim(),
         password: values.password.trim(),
         birthDate: values.birthDate.format("YYYY-MM-DD"),

@@ -30,7 +30,6 @@ collection:
           text: |-
             {
             	"fullName": "Matheus Laurentino",
-            	"cpf": "41156946026",
             	"birthDate": "2003-11-29",
             	"email": "matheus2@gmail.com",
             	"password": "Senha123"
@@ -227,7 +226,6 @@ collection:
           text: |-
             {
             	"fullName": "Matheus Laurentino Alves",
-            	"cpf": "67171046001",
             	"birthDate": "2003-11-29",
             	"email": "estudante@grallia.local"
             }

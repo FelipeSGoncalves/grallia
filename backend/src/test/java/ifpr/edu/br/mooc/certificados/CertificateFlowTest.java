@@ -7,6 +7,7 @@ import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
 import ifpr.edu.br.mooc.IntegrationTest;
 import ifpr.edu.br.mooc.certificados.service.PdfGeneratorService;
+import ifpr.edu.br.mooc.certificados.service.CryptographyService;
 import ifpr.edu.br.mooc.usuarios.User;
 import ifpr.edu.br.mooc.usuarios.UserRole;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +26,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -33,6 +35,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class CertificateFlowTest extends IntegrationTest {
 
+    @Autowired
+    private CryptographyService cryptographyService;
     @Autowired
     private PdfGeneratorService pdfGeneratorService;
 
@@ -103,13 +107,36 @@ class CertificateFlowTest extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isValid").value(true))
                 .andExpect(jsonPath("$.studentName").value(student.getFullName()))
-                .andExpect(jsonPath("$.studentCpf").value(maskedCpf()));
+                .andExpect(jsonPath("$.studentCpf").doesNotExist());
         call(HttpMethod.GET, "/certificates/validate/code/nao-existe", null, null)
                 .andExpect(jsonPath("$.isValid").value(false));
 
         validatePdf(pdf).andExpect(jsonPath("$.isValid").value(true));
         validatePdf(withInfo(pdf, "StudentName", "Outra Pessoa")).andExpect(jsonPath("$.isValid").value(false));
         validatePdf(withInfo(pdf, "Signature", "YXNzaW5hdHVyYSBmYWxzYQ==")).andExpect(jsonPath("$.isValid").value(false));
+    }
+
+    /**
+     * Um PDF emitido quando o CPF ainda fazia parte da assinatura precisa continuar válido.
+     */
+    @Test
+    void verificacaoAceitaPdfAntigoComCpf() throws Exception {
+        completeLesson(student, enrollmentId, lessonId);
+        updateRequest("aprovado", null);
+        byte[] pdf = generate(student).andReturn().getResponse().getContentAsByteArray();
+        assertNull(readInfo(pdf, "StudentCpf"));
+
+        String hash = cryptographyService.generateHash(cryptographyService.buildCertificateData(
+                readInfo(pdf, "StudentName"), "52998224725", readInfo(pdf, "CourseName"), readInfo(pdf, "Workload"),
+                readInfo(pdf, "CampusName"), readInfo(pdf, "CompletionDate")));
+        byte[] old = withInfo(pdf, "StudentCpf", "52998224725");
+        old = withInfo(old, "Hash", hash);
+        old = withInfo(old, "Signature", cryptographyService.signHash(hash));
+
+        validatePdf(old)
+                .andExpect(jsonPath("$.isValid").value(true))
+                .andExpect(jsonPath("$.studentCpf").doesNotExist());
+        validatePdf(withInfo(old, "StudentCpf", "11144477735")).andExpect(jsonPath("$.isValid").value(false));
     }
 
     @Test
@@ -287,10 +314,5 @@ class CertificateFlowTest extends IntegrationTest {
             document.getDocumentInfo().setMoreInfo(key, value);
         }
         return output.toByteArray();
-    }
-
-    private String maskedCpf() {
-        String cpf = student.getCpf();
-        return "***." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-**";
     }
 }

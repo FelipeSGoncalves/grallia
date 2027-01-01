@@ -7,7 +7,6 @@ export interface ValidationResponse {
   isValid: boolean;
   message: string;
   studentName?: string;
-  studentCpf?: string;
   courseName?: string;
   workload?: string;
   campusName?: string;

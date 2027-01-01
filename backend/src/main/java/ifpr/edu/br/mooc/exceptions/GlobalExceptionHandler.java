@@ -243,7 +243,7 @@ public class GlobalExceptionHandler {
             DataIntegrityViolationException ex, 
             HttpServletRequest request) {
         
-        // A mensagem do banco traz o valor repetido, como o CPF ou o e-mail
+        // A mensagem do banco traz o valor repetido, como o e-mail
         log.error("Data integrity violation on {}: constraint {}", request.getRequestURI(),
                 ex.getCause() instanceof ConstraintViolationException cause ? cause.getConstraintName() : "unknown");
         
@@ -253,8 +253,6 @@ public class GlobalExceptionHandler {
         if (ex.getMessage() != null) {
             if (ex.getMessage().contains("usuario_email_key")) {
                 message = "Email already exists in the system";
-            } else if (ex.getMessage().contains("usuario_cpf_key")) {
-                message = "CPF already exists in the system";
             } else if (ex.getMessage().contains("uk_inscricao_usuario_curso")) {
                 message = "Matrícula já registrada no sistema.";
             }

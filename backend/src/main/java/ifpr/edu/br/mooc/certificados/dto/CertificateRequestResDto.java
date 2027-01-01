@@ -16,7 +16,6 @@ public record CertificateRequestResDto(
     public record StudentInfo(
             Long id,
             String fullName,
-            String cpf,
             String email
     ) {}
 

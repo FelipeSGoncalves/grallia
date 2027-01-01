@@ -4,7 +4,7 @@
 
 Aplicação web com:
 
-- **Autenticação:** cadastro de alunos com validação de CPF, login e logout com JWT (expira em 12 h) e senhas com hash BCrypt.
+- **Autenticação:** cadastro de alunos maiores de 18 anos, login e logout com JWT (expira em 12 h) e senhas com hash BCrypt.
 - **Perfis:** Aluno, Professor e Administrador, com controle de acesso por perfil (*roles*).
 - **Cursos:** catálogo público, página de detalhes e inscrição aberta, sem inscrições duplicadas.
 - **Professores:** criam e cuidam dos próprios cursos, que só entram no catálogo depois da aprovação do Administrador.
@@ -17,7 +17,7 @@ Aplicação web com:
 
 | Código | Descrição |
 |---|---|
-| RF01 | O sistema deve permitir o cadastro de alunos com nome completo, CPF, data de nascimento, e-mail e senha. O usuário Administrador não é cadastrado pela interface: ele é criado na inicialização do sistema (*seed*). |
+| RF01 | O sistema deve permitir o cadastro de alunos com nome completo, data de nascimento, e-mail e senha. O usuário Administrador não é cadastrado pela interface: ele é criado na inicialização do sistema (*seed*). |
 | RF02 | O Administrador deve manter cursos com: nome, descrição, área de conhecimento, campus de origem (opcional), visibilidade, nome do professor, miniatura (*thumbnail*) e carga horária. |
 | RF03 | O Administrador deve manter aulas com: título, descrição, URL do vídeo e ordem dentro do curso. |
 | RF04 | O sistema deve exibir uma página pública com o catálogo de cursos visíveis. |
@@ -65,7 +65,7 @@ Aplicação web com:
 | RN04 | RF10 | A aula é concluída ao atingir no mínimo 80% do tempo de reprodução. O servidor confere o tempo assistido e recusa a conclusão antes disso. |
 | RN05 | RF13–RF16 | O certificado só é emitido para cursos 100% concluídos e com solicitação aprovada. |
 | RN06 | RF15 | Cada certificado tem um código único (UUID), que não é reaproveitado. |
-| RN07 | RF01 | O CPF precisa ser válido e único no sistema. |
+| RN07 | RF01 | O aluno precisa ter 18 anos ou mais. O sistema não pede CPF. |
 | RN08 | RF01 | O e-mail precisa ter formato válido e ser único no sistema. |
 | RN09 | RF01 | A senha deve ter no mínimo 8 caracteres, com pelo menos uma letra maiúscula, uma minúscula e um número. |
 | RN10 | RF17, RF18 | O painel administrativo só é acessível ao perfil Administrador. |

@@ -7,7 +7,6 @@ export interface LoginPayload {
 
 export interface RegisterPayload {
   fullName: string;
-  cpf: string;
   birthDate: string;
   email: string;
   password: string;

@@ -79,7 +79,6 @@ public abstract class IntegrationTest {
         long number = SEQUENCE.incrementAndGet();
         return userRepository.save(User.builder()
                 .fullName("Usuário " + number)
-                .cpf(String.valueOf(number))
                 .birthDate(LocalDate.of(2000, 1, 1))
                 .email("usuario" + number + "@teste.com")
                 .password(passwordEncoder.encode(PASSWORD))

@@ -1,7 +1,7 @@
 package ifpr.edu.br.mooc.usuarios.dto;
 
+import ifpr.edu.br.mooc.usuarios.validation.Adult;
 import jakarta.validation.constraints.*;
-import org.hibernate.validator.constraints.br.CPF;
 
 import java.time.LocalDate;
 
@@ -10,12 +10,9 @@ public record UpdateUserRequest(
         @Size(min = 3, max = 100, message = "{user.fullName.size}")
         String fullName,
 
-        @NotBlank(message = "{user.cpf.notblank}")
-        @CPF(message = "{user.cpf.invalid}")
-        String cpf,
-
         @NotNull(message = "{user.birthDate.notnull}")
         @Past(message = "{user.birthDate.past}")
+        @Adult(message = "{user.birthDate.adult}")
         LocalDate birthDate,
 
         @NotBlank(message = "{user.email.notblank}")

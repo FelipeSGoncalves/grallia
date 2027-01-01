@@ -10,7 +10,7 @@ import java.time.Duration;
 
 /**
  * Limita os cadastros por IP, para um robô não criar contas em massa nem testar
- * uma lista de CPFs e e-mails.
+ * uma lista de e-mails.
  */
 @Service
 public class RegistrationAttemptService {
@@ -31,7 +31,7 @@ public class RegistrationAttemptService {
     }
 
     /**
-     * Conta também os cadastros recusados, que revelam se o CPF ou o e-mail já tem conta.
+     * Conta também os cadastros recusados, que revelam se o e-mail já tem conta.
      */
     public void registerAttempt(String ip) {
         if (attempts.increment(ip) > MAX_PER_IP) {

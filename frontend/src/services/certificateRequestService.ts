@@ -20,7 +20,6 @@ export interface CertificateRequest {
   student: {
     id: number;
     fullName: string;
-    cpf: string;
     email: string;
   };
   course: {
