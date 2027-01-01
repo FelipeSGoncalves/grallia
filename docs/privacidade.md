@@ -24,6 +24,7 @@ Se o sistema mudar, confira se continua verdade:
 | IP usado por até uma hora, só em memória | `LoginAttemptService` e `RegistrationAttemptService` |
 | Um único cookie, de até 12 horas | `AuthCookieService` e `JwtUtils` |
 | Cópia dos dados e exclusão completa da conta | `AccountService`, com testes em `AccountFlowTest` |
+| Conta sem uso apagada em 2 anos, com aviso 30 dias antes | `InactiveAccountService`. Só funciona com o [envio de e-mails](email.md) ligado |
 | Correção do nome a pedido | Página Pessoas, no painel |
 | Cópias de segurança por até 30 dias | Rotina de backup do servidor |
 | Resposta em até 15 dias | Quem atende o e-mail de contato |

@@ -20,6 +20,8 @@ public interface UserMapper {
     @Mapping(target = "password", ignore = true) // Password will be encoded in service
     @Mapping(target = "termsVersion", ignore = true) // O aceite é registrado no serviço
     @Mapping(target = "termsAcceptedAt", ignore = true)
+    @Mapping(target = "lastAccessAt", ignore = true)
+    @Mapping(target = "inactivityNoticeAt", ignore = true)
     User toEntity(CreateUserRequest request);
 
     @Mapping(target = "id", ignore = true)
@@ -29,6 +31,8 @@ public interface UserMapper {
     @Mapping(target = "fullName", ignore = true)
     @Mapping(target = "termsVersion", ignore = true)
     @Mapping(target = "termsAcceptedAt", ignore = true)
+    @Mapping(target = "lastAccessAt", ignore = true)
+    @Mapping(target = "inactivityNoticeAt", ignore = true)
     void updateEntityFromDto(UpdateUserRequest dto, @MappingTarget User user);
 
     @Mapping(target = "role", source = "userRole")

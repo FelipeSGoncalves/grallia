@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  Typography, Spin, App, Row, Col, Card, List, Input, Button, Tabs, Switch, Tag, Modal, Form
+  Typography, Spin, App, Row, Col, Card, List, Input, Button, Tabs, Switch, Tag, Modal, Form, Divider
 } from "antd";
 import {
   UserOutlined, CheckCircleOutlined, ClockCircleOutlined, ReadOutlined, TeamOutlined, PlusOutlined, EditOutlined
@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import styles from "./DashboardPage.module.css";
 
+import EmailStatusSetting from "@/components/adm/EmailStatusSetting";
 import { apiRequest, ApiError } from "@/services/api";
 import {
   getKnowledgeAreas, createKnowledgeArea, updateKnowledgeArea,
@@ -348,6 +349,8 @@ export default function DashboardPage() {
                     loading={autoApproveLoading}
                 />
               </div>
+              <Divider />
+              <EmailStatusSetting />
             </Card>
           </Col>
         </Row>

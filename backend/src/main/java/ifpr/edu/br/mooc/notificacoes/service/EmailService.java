@@ -39,6 +39,10 @@ public class EmailService {
         return hasText(mailSender.getUsername()) && hasText(mailSender.getPassword());
     }
 
+    public String sender() {
+        return from;
+    }
+
     public void send(String to, String subject, String text, String html) {
         try {
             MimeMessage message = mailSender.createMimeMessage();

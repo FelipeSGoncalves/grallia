@@ -1,6 +1,6 @@
 # Envio de e-mails
 
-A plataforma envia e-mails por SMTP. Hoje são dois: a confirmação do cadastro e o link de recuperação de senha ("Esqueci minha senha", na tela de login).
+A plataforma envia e-mails por SMTP. Hoje são quatro: a confirmação do cadastro, o link de recuperação de senha ("Esqueci minha senha", na tela de login), o aviso de conta sem uso e o teste do painel.
 
 O envio é opcional. Sem `MAIL_USERNAME` e `MAIL_PASSWORD`, a conta é criada sem confirmar o e-mail e a tela de recuperação avisa que ela não está ativada. **Em um site aberto ao público, ligue o envio**: sem ele, qualquer pessoa cria contas com o e-mail de outra.
 
@@ -27,6 +27,10 @@ A senha de app é um código de 16 letras que o Google cria só para um programa
    ```
 
    `E-mail pronto` quer dizer que o Google aceitou a senha. `E-mail com problema` mostra o motivo da recusa.
+
+7. Entre como administrador e use **Enviar e-mail de teste**, no painel. A mensagem vai para o e-mail da sua conta.
+
+O painel só mostra e testa o envio. Ele não muda a configuração de propósito: quem invadisse a conta de um administrador poderia desviar os links de nova senha.
 
 Guarde a senha só no `.env` do servidor, que não vai para o Git. Trocar a senha da conta Google cancela as senhas de app: crie outra e atualize o `.env`.
 
@@ -60,3 +64,10 @@ A conexão é sempre criptografada. O nome do remetente é o `BRAND_NAME`. Se a 
 - Trocar a senha encerra as sessões abertas em todos os aparelhos e libera a conta bloqueada por excesso de tentativas.
 - São aceitos até 3 pedidos por e-mail e 30 por IP a cada hora.
 - O administrador também pode usar a recuperação, desde que a conta dele tenha um e-mail que receba mensagens. O endereço criado na instalação não recebe.
+
+## Como funciona o aviso de conta sem uso
+
+- Todo dia, às 4h de Brasília, o backend procura contas de aluno e professor sem login há quase 2 anos e avisa que elas serão apagadas em 30 dias. São até 100 avisos por dia.
+- Entrar na conta cancela a exclusão. Quem não entra tem a conta apagada, com inscrições e certificados.
+- Contas de administrador e contas suspensas ficam de fora.
+- Com o envio desligado, ninguém é avisado e nada é apagado.
