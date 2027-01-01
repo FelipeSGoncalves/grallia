@@ -88,6 +88,8 @@ class RegistrationFlowTest extends MailIntegrationTest {
             register("insistente@teste.com", PASSWORD).andExpect(status().isAccepted());
         }
         register("insistente@teste.com", PASSWORD).andExpect(status().isTooManyRequests());
+        // O envio é depois da resposta. Sem esperar, estes e-mails chegariam no meio do próximo teste
+        assertTrue(SMTP.waitForIncomingEmail(10_000, 3));
     }
 
     private String registerAndReadToken(String email, String password) throws Exception {
