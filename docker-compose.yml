@@ -1,6 +1,14 @@
+# Os registros antigos são apagados quando os arquivos enchem
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 services:
   db:
     image: postgres:16-alpine
+    logging: *logging
     restart: unless-stopped
     environment:
       POSTGRES_DB: mooc
@@ -15,6 +23,7 @@ services:
 
   backend:
     build: ./backend
+    logging: *logging
     restart: unless-stopped
     depends_on:
       db:
@@ -51,6 +60,7 @@ services:
       - "${BIND_ADDRESS:-0.0.0.0}:8080:8080"
 
   frontend:
+    logging: *logging
     restart: unless-stopped
     build:
       context: ./frontend
@@ -59,6 +69,8 @@ services:
         NEXT_PUBLIC_BRAND_NAME: ${BRAND_NAME:-}
         NEXT_PUBLIC_BRAND_DESCRIPTION: ${BRAND_DESCRIPTION:-}
         NEXT_PUBLIC_SOURCE_URL: ${SOURCE_URL:-}
+        NEXT_PUBLIC_PRIVACY_CONTROLLER: ${PRIVACY_CONTROLLER:-}
+        NEXT_PUBLIC_PRIVACY_EMAIL: ${PRIVACY_EMAIL:-}
     depends_on:
       - backend
     ports:

@@ -6,6 +6,7 @@ import { message } from "antd";
 
 import { registerUser, login } from "@/services/authService";
 import { ApiError } from "@/services/api";
+import { legal } from "@/lib/legal";
 import { isAdult, isValidBirthDate, passwordMatch } from "@/components/forms/Register/validators";
 
 export interface RegisterPayload {
@@ -46,6 +47,7 @@ export function useRegister() {
         email: values.email.trim(),
         password: values.password.trim(),
         birthDate: values.birthDate.format("YYYY-MM-DD"),
+        acceptedTermsVersion: legal.version,
       };
 
       // 📌 Faz o cadastro

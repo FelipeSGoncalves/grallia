@@ -32,7 +32,8 @@ collection:
             	"fullName": "Matheus Laurentino",
             	"birthDate": "2003-11-29",
             	"email": "matheus2@gmail.com",
-            	"password": "Senha123"
+            	"password": "Senha123",
+            	"acceptedTermsVersion": "2027-01-01"
             }
         headers:
           - name: Content-Type

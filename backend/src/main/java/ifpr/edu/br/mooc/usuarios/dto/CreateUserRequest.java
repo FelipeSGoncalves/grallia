@@ -1,5 +1,6 @@
 package ifpr.edu.br.mooc.usuarios.dto;
 
+import ifpr.edu.br.mooc.usuarios.LegalDocuments;
 import ifpr.edu.br.mooc.usuarios.validation.Adult;
 import jakarta.validation.constraints.*;
 
@@ -26,5 +27,10 @@ public record CreateUserRequest(
                 regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$",
                 message = "{user.password.pattern}"
         )
-        String password
+        String password,
+
+        // A versão que a pessoa viu na tela. Se os termos mudaram no meio do cadastro, ela precisa ler os novos
+        @NotNull(message = "{user.terms.accept}")
+        @Pattern(regexp = LegalDocuments.VERSION, message = "{user.terms.accept}")
+        String acceptedTermsVersion
 ) {}

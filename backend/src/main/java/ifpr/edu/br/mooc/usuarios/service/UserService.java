@@ -37,6 +37,7 @@ public class UserService implements UserLookup {
         User user = userMapper.toEntity(request);
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setUserRole(UserRole.STUDENT);
+        user.acceptTerms(request.acceptedTermsVersion());
 
         User savedUser = userRepository.save(user);
         log.info("User created successfully with id: {}", savedUser.getId());

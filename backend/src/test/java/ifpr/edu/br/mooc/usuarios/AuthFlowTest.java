@@ -10,6 +10,8 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -33,6 +35,22 @@ class AuthFlowTest extends IntegrationTest {
 
         call(HttpMethod.POST, "/users/register", null, registration("cadastro@teste.com"))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void cadastroGuardaOAceiteDosTermosERecusaQuemNaoAceitou() throws Exception {
+        call(HttpMethod.POST, "/users/register", null, registration("aceite@teste.com")).andExpect(status().isCreated());
+        User user = userRepository.findByEmail("aceite@teste.com").orElseThrow();
+        assertEquals(LegalDocuments.VERSION, user.getTermsVersion());
+        assertNotNull(user.getTermsAcceptedAt());
+
+        Map<String, Object> form = registration("semaceite@teste.com");
+        form.remove("acceptedTermsVersion");
+        call(HttpMethod.POST, "/users/register", null, form)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.acceptedTermsVersion").exists());
+        form.put("acceptedTermsVersion", "2020-01-01");
+        call(HttpMethod.POST, "/users/register", null, form).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -123,7 +141,8 @@ class AuthFlowTest extends IntegrationTest {
                 "fullName", "Aluno Novo",
                 "birthDate", "2000-01-01",
                 "email", email,
-                "password", PASSWORD
+                "password", PASSWORD,
+                "acceptedTermsVersion", LegalDocuments.VERSION
         ));
     }
 }
