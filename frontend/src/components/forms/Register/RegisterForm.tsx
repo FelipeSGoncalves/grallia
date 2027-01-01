@@ -1,7 +1,8 @@
 "use client";
 
-import { Form, Input, Button, Typography, DatePicker } from "antd";
+import { Form, Input, Button, Checkbox, Typography, DatePicker } from "antd";
 import dayjs from "dayjs";
+import Link from "next/link";
 import {
   UserOutlined,
   MailOutlined,
@@ -72,6 +73,29 @@ export default function RegisterForm() {
             size="large"
             placeholder="Confirme a senha"
           />
+        </Form.Item>
+
+        <Form.Item
+          name="acceptedTerms"
+          valuePropName="checked"
+          rules={[
+            {
+              validator: (_, checked) =>
+                checked ? Promise.resolve() : Promise.reject(new Error("Para criar a conta, aceite os termos de uso")),
+            },
+          ]}
+        >
+          <Checkbox>
+            Li e aceito os{" "}
+            <Link href="/termos" target="_blank" className={styles.link}>
+              Termos de uso
+            </Link>{" "}
+            e estou ciente da{" "}
+            <Link href="/privacidade" target="_blank" className={styles.link}>
+              Política de privacidade
+            </Link>
+            .
+          </Checkbox>
         </Form.Item>
 
         <Button

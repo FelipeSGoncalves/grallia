@@ -73,7 +73,7 @@ class PublicExposureTest extends IntegrationTest {
     }
 
     private Map<String, Object> registration(String password, String email) {
-        return new HashMap<>(Map.of("fullName", "Aluna Nova", 
-                "birthDate", "2000-01-01", "email", email, "password", password));
+        return new HashMap<>(Map.of("fullName", "Aluna Nova", "birthDate", "2000-01-01",
+                "email", email, "password", password, "acceptedTermsVersion", LegalDocuments.VERSION));
     }
 }

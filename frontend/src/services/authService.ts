@@ -10,6 +10,7 @@ export interface RegisterPayload {
   birthDate: string;
   email: string;
   password: string;
+  acceptedTermsVersion: string;
 }
 
 export type UserRole = "ADMIN" | "TEACHER" | "STUDENT";

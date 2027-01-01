@@ -66,6 +66,7 @@ Instruções separadas em [`backend/README.md`](backend/README.md) e [`frontend/
 - [Módulos do backend](docs/modulos.md)
 - [Marca: como trocar nome e logo](docs/marca.md)
 - [Envio de e-mails: Gmail e outros provedores](docs/email.md)
+- [Privacidade e termos de uso](docs/privacidade.md)
 - [Revisão dos orientadores: pontos e status](docs/revisao-orientadores.md)
 
 ## Autores

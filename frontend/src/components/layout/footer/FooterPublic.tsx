@@ -17,6 +17,8 @@ export default function FooterPublic() {
         <nav className={styles.links} aria-label="Rodapé">
           <Link href="/catalogo">Cursos</Link>
           <Link href="/verificar-certificado">Verificar certificado</Link>
+          <Link href="/termos">Termos de uso</Link>
+          <Link href="/privacidade">Privacidade</Link>
           <a href={brand.sourceUrl} target="_blank" rel="noopener noreferrer">Código-fonte</a>
         </nav>
         <p className={styles.copyright}>

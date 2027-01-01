@@ -48,6 +48,12 @@ public class User {
     @Enumerated(EnumType.STRING)
     private UserRole userRole;
 
+    @Column(name = "termos_versao", length = 10)
+    private String termsVersion;
+
+    @Column(name = "termos_aceitos_em")
+    private Instant termsAcceptedAt;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
@@ -62,6 +68,11 @@ public class User {
     public void changePassword(String encodedPassword) {
         this.password = encodedPassword;
         this.passwordChangedAt = Instant.now();
+    }
+
+    public void acceptTerms(String version) {
+        this.termsVersion = version;
+        this.termsAcceptedAt = Instant.now();
     }
 
     /**

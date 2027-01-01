@@ -82,3 +82,4 @@ Aplicação web com:
 | RN21 | RF26 | Enquanto o curso está em análise, o Professor não pode alterá-lo, mas pode cancelar o envio. |
 | RN22 | RF26 | Depois da aprovação, o Professor altera aulas, descrição, área, campus e miniatura sem nova aprovação. Nome e carga horária, que saem no certificado, só mudam pelo Administrador. |
 | RN23 | RF25 | Se o perfil de Professor for retirado, os cursos dele continuam como estão e ficam com o Administrador. |
+| RN24 | RF01 | O cadastro exige o aceite da versão atual dos termos de uso. O sistema guarda a versão e a data. |

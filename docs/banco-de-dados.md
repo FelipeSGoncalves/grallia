@@ -32,6 +32,7 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 | senha_alterada_em | TIMESTAMPTZ | NULL | Última recuperação de senha. Sessões anteriores não valem |
 | tipo_usuario | VARCHAR(20) | `STUDENT`, `TEACHER` ou `ADMIN` | Perfil |
 | ativo | BOOLEAN | DEFAULT TRUE | Exclusão lógica |
+| termos_versao / termos_aceitos_em | VARCHAR(10) / TIMESTAMPTZ | NULL | Versão dos termos de uso aceita no cadastro e quando. Nulos nas contas antigas |
 | criado_em / atualizado_em | TIMESTAMP | | Auditoria |
 
 ### recuperacao_senha
@@ -148,4 +149,4 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 | aprovacao_automatica | BOOLEAN | NOT NULL, DEFAULT FALSE | Aprova as solicitações sem passar pelo administrador |
 | ativada_em / desativada_em | TIMESTAMP | NULL | Última mudança |
 
-As colunas acima já consideram as migrations V1 a V12. A chave pública saiu da tabela na V7 e fica só no servidor. O CPF saiu na V12. Na dúvida, prevalece o SQL.
+As colunas acima já consideram as migrations V1 a V13. A chave pública saiu da tabela na V7 e fica só no servidor. O CPF saiu na V12. Na dúvida, prevalece o SQL.
