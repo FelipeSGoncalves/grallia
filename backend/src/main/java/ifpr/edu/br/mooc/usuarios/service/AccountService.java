@@ -17,6 +17,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -59,9 +60,19 @@ public class AccountService {
         }
         passwordConfirmation.require(user, password, clientIp);
 
-        eventPublisher.publishEvent(new UserDeletedEvent(userId));
-        userRepository.delete(user);
+        delete(user);
         log.info("Account deleted: {}", userId);
+    }
+
+    /**
+     * Apaga a conta sem uso. Não faz nada se a pessoa entrou nesse meio-tempo.
+     */
+    @Transactional
+    public void deleteInactive(Long userId, Instant accessLimit, Instant noticeLimit) {
+        userRepository.lockIfStillInactive(userId, accessLimit, noticeLimit).ifPresent(user -> {
+            delete(user);
+            log.info("Inactive account deleted: {}", userId);
+        });
     }
 
     /**
@@ -76,6 +87,11 @@ public class AccountService {
         user.setFullName(fullName);
         log.info("Name corrected by the administration for user id: {}", userId);
         return userMapper.toResponse(user);
+    }
+
+    private void delete(User user) {
+        eventPublisher.publishEvent(new UserDeletedEvent(user.getId()));
+        userRepository.delete(user);
     }
 
     private User findUser(Long userId) {

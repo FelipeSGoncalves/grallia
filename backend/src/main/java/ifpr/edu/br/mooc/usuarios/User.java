@@ -54,6 +54,16 @@ public class User {
     @Column(name = "termos_aceitos_em")
     private Instant termsAcceptedAt;
 
+    @Column(name = "ultimo_acesso_em", nullable = false)
+    @Builder.Default
+    private Instant lastAccessAt = Instant.now();
+
+    /**
+     * Quando a pessoa foi avisada de que a conta será apagada por falta de uso.
+     */
+    @Column(name = "aviso_inatividade_em")
+    private Instant inactivityNoticeAt;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;

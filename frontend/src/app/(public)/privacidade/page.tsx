@@ -85,7 +85,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Serviço de e-mail:</strong> recebe o seu endereço de e-mail para entregar os links de confirmação do cadastro e
-          de nova senha.
+          de nova senha e o aviso de conta sem uso.
         </li>
         <li>
           <strong>Cloudflare:</strong> protege o site e faz a ligação entre o seu navegador e o nosso servidor. Por
@@ -107,6 +107,11 @@ export default function PrivacyPage() {
         <li>
           Você exclui a conta no seu perfil, e apagamos tudo isso na hora. O código e o QR Code dos seus certificados param de funcionar,
           mas o arquivo PDF que você guardou ainda pode ser conferido na página de verificação.
+        </li>
+        <li>
+          Uma conta de aluno ou professor que fica 2 anos sem uso é apagada do mesmo jeito. Avisamos por e-mail pelo menos
+          30 dias antes, e basta entrar para mantê-la. Contas suspensas não entram nessa regra: para apagar a sua, escreva
+          para o e-mail de contato.
         </li>
         <li>Se você for professor, os cursos que criou continuam no site, sem o seu nome.</li>
         <li>As cópias de segurança podem manter os dados apagados por até 30 dias.</li>

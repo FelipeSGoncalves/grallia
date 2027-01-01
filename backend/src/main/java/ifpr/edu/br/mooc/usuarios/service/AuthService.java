@@ -17,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -36,7 +37,7 @@ public class AuthService {
         unknownUserHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse authenticate(LoginRequest request, String clientIp) {
         loginAttemptService.registerAttempt(request.email(), clientIp);
 
@@ -67,9 +68,12 @@ public class AuthService {
     }
 
     /**
-     * Gera o token de quem já provou ser o dono da conta.
+     * Registra o acesso e gera o token de quem já provou ser o dono da conta.
      */
+    @Transactional
     public LoginResponse openSession(User user) {
+        userRepository.registerAccess(user.getId(), Instant.now());
+
         // Generate JWT token with user information
         String accessToken = jwtUtils.generateToken(user);
         Long expiresIn = jwtUtils.getExpirationTime();

@@ -3,7 +3,9 @@ package ifpr.edu.br.mooc.usuarios;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
 import ifpr.edu.br.mooc.IntegrationTest;
+import ifpr.edu.br.mooc.usuarios.service.InactiveAccountService;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
@@ -24,6 +26,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Direitos da pessoa sobre os próprios dados: cópia, correção e exclusão.
  */
 class AccountFlowTest extends IntegrationTest {
+
+    @Autowired
+    private InactiveAccountService inactiveAccountService;
 
     @Test
     void exclusaoApagaTudoMasOPdfContinuaVerificavel() throws Exception {
@@ -115,6 +120,24 @@ class AccountFlowTest extends IntegrationTest {
                 .andExpect(status().isBadRequest());
         call(HttpMethod.PATCH, "/users/" + admin.getId() + "/name", admin, Map.of("fullName", "Outro Nome"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void semEmailConfiguradoNenhumaContaParadaEApagada() throws Exception {
+        User admin = createUser(UserRole.ADMIN);
+        User student = createUser(UserRole.STUDENT);
+        jdbc.update("""
+                UPDATE usuario SET ultimo_acesso_em = now() - interval '900 days',
+                    aviso_inatividade_em = now() - interval '60 days' WHERE id = ?
+                """, student.getId());
+
+        inactiveAccountService.run();
+
+        assertTrue(userRepository.existsById(student.getId()));
+        call(HttpMethod.GET, "/admin/email", admin, null).andExpect(jsonPath("$.enabled").value(false));
+        call(HttpMethod.POST, "/admin/email/test", admin, null).andExpect(status().isServiceUnavailable());
+        // O banco é o mesmo dos testes com e-mail
+        userRepository.deleteById(student.getId());
     }
 
     private byte[] earnCertificate(User admin, User student) throws Exception {

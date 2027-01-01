@@ -69,3 +69,19 @@ export async function updateAutoApproveStatus(enabled: boolean): Promise<AutoApp
     body: JSON.stringify({ enabled }),
   });
 }
+
+// --- E-MAIL ---
+
+export interface EmailStatus {
+  enabled: boolean;
+  sender: string | null;
+}
+
+export async function getEmailStatus(): Promise<EmailStatus> {
+  return apiRequest(`/admin/email`);
+}
+
+/** Envia uma mensagem de teste ao próprio administrador. */
+export async function sendTestEmail(): Promise<{ sentTo: string }> {
+  return apiRequest(`/admin/email/test`, { method: 'POST' });
+}

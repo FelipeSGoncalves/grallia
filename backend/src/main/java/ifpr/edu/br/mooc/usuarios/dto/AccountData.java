@@ -16,6 +16,7 @@ public record AccountData(
         String email,
         UserRole perfil,
         LocalDateTime criadaEm,
+        Instant ultimoAcessoEm,
         String versaoDosTermosAceita,
         Instant termosAceitosEm
 ) {
@@ -26,6 +27,7 @@ public record AccountData(
                 user.getEmail(),
                 user.getUserRole(),
                 user.getCreatedAt(),
+                user.getLastAccessAt(),
                 user.getTermsVersion(),
                 user.getTermsAcceptedAt()
         );
