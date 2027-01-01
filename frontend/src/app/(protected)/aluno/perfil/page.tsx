@@ -14,7 +14,7 @@ import {
   Input,
   DatePicker,
 } from "antd";
-import { EditOutlined, UserOutlined, MailOutlined } from "@ant-design/icons";
+import { EditOutlined, MailOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import styles from "./PerfilPage.module.css";
 
@@ -58,7 +58,6 @@ export default function PerfilPage() {
   const handleEditClick = () => {
     if (user) {
       form.setFieldsValue({
-        fullName: user.fullName,
         email: user.email,
         birthDate: dayjs(user.birthDate),
       });
@@ -73,7 +72,6 @@ export default function PerfilPage() {
       setSaving(true);
 
       const payload = {
-        fullName: values.fullName,
         email: values.email,
         birthDate: values.birthDate.format("YYYY-MM-DD"),
       };
@@ -154,14 +152,6 @@ export default function PerfilPage() {
         cancelText="Cancelar"
       >
         <Form form={form} layout="vertical" name="edit_profile_form">
-          <Form.Item
-            name="fullName"
-            label="Nome Completo"
-            rules={[{ required: true, message: 'Por favor, insira seu nome.' }]}
-          >
-            <Input prefix={<UserOutlined />} placeholder="Seu nome completo" />
-          </Form.Item>
-
           <Form.Item
             name="email"
             label="Email"

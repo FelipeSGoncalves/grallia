@@ -26,7 +26,7 @@ export default function RegisterForm() {
       <Form form={form} layout="vertical" onFinish={submit} className={styles.form}>
 
 
-        <Form.Item label="Nome completo:" name="fullName" rules={[{ required: true, message: "Digite seu nome completo" }]}>
+        <Form.Item label="Nome completo:" name="fullName" extra="Sai no certificado e não pode ser alterado depois." rules={[{ required: true, message: "Digite seu nome completo" }]}>
           <Input prefix={<UserOutlined />} size="large" placeholder="Seu nome" />
         </Form.Item>
 

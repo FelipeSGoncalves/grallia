@@ -15,14 +15,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UserFlowTest extends IntegrationTest {
 
     @Test
-    void alunoAtualizaOsPropriosDados() throws Exception {
+    void alunoAtualizaOsPropriosDadosMenosONome() throws Exception {
         User student = createUser(UserRole.STUDENT);
         User other = createUser(UserRole.STUDENT);
         String email = "novo-" + student.getEmail();
 
         call(HttpMethod.PUT, "/users/me", student, profile("Nome Novo", email))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fullName").value("Nome Novo"))
+                .andExpect(jsonPath("$.fullName").value(student.getFullName()))
                 .andExpect(jsonPath("$.cpf").doesNotExist())
                 .andExpect(jsonPath("$.birthDate").value("1999-12-31"))
                 .andExpect(jsonPath("$.email").value(email))

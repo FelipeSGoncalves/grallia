@@ -18,7 +18,7 @@ export default function ImageContainer() {
       </div>
 
       <p className={styles.description}>
-        Cursos gratuitos, certificados reconhecidos e uma comunidade acessível para
+        Cursos gratuitos, certificado de curso livre e uma comunidade acessível para
         você crescer no seu ritmo.
       </p>
 

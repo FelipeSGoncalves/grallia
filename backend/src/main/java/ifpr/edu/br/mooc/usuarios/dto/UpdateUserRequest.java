@@ -5,11 +5,10 @@ import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 
+/**
+ * O nome fica de fora: ele sai no certificado e só é definido no cadastro.
+ */
 public record UpdateUserRequest(
-        @NotBlank(message = "{user.fullName.notblank}")
-        @Size(min = 3, max = 100, message = "{user.fullName.size}")
-        String fullName,
-
         @NotNull(message = "{user.birthDate.notnull}")
         @Past(message = "{user.birthDate.past}")
         @Adult(message = "{user.birthDate.adult}")

@@ -25,7 +25,6 @@ export interface UserDetails {
 }
 
 export interface UpdateUserPayload {
-  fullName: string;
   birthDate: string;
   email: string;
 }

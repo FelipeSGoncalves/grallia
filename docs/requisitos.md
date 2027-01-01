@@ -65,7 +65,7 @@ Aplicação web com:
 | RN04 | RF10 | A aula é concluída ao atingir no mínimo 80% do tempo de reprodução. O servidor confere o tempo assistido e recusa a conclusão antes disso. |
 | RN05 | RF13–RF16 | O certificado só é emitido para cursos 100% concluídos e com solicitação aprovada. |
 | RN06 | RF15 | Cada certificado tem um código único (UUID), que não é reaproveitado. |
-| RN07 | RF01 | O aluno precisa ter 18 anos ou mais. O sistema não pede CPF. |
+| RN07 | RF01 | O aluno precisa ter 18 anos ou mais. O sistema não pede CPF. O nome, que sai no certificado, só é definido no cadastro. |
 | RN08 | RF01 | O e-mail precisa ter formato válido e ser único no sistema. |
 | RN09 | RF01 | A senha deve ter no mínimo 8 caracteres, com pelo menos uma letra maiúscula, uma minúscula e um número. |
 | RN10 | RF17, RF18 | O painel administrativo só é acessível ao perfil Administrador. |

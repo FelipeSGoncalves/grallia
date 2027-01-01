@@ -24,6 +24,7 @@ public interface UserMapper {
     @Mapping(target = "password", ignore = true)
     @Mapping(target = "userRole", ignore = true)
     @Mapping(target = "active", ignore = true)
+    @Mapping(target = "fullName", ignore = true)
     void updateEntityFromDto(UpdateUserRequest dto, @MappingTarget User user);
 
     UserListResponse toListResponse(User user);

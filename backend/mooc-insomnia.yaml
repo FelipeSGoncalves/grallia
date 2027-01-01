@@ -225,7 +225,6 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"fullName": "Matheus Laurentino Alves",
             	"birthDate": "2003-11-29",
             	"email": "estudante@grallia.local"
             }
