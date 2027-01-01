@@ -3,10 +3,12 @@ package ifpr.edu.br.mooc.exceptions;
 import ifpr.edu.br.mooc.exceptions.base.*;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -23,7 +25,9 @@ public class GlobalExceptionHandler {
             MethodArgumentNotValidException ex, 
             HttpServletRequest request) {
         
-        log.error("Validation error: {}", ex.getMessage());
+        // Só os nomes dos campos: a mensagem da exceção traz os valores recusados, inclusive a senha
+        log.warn("Validation error on {}: {}", request.getRequestURI(),
+                ex.getBindingResult().getFieldErrors().stream().map(FieldError::getField).distinct().toList());
         
         ErrorMessage errorMessage = new ErrorMessage(
                 request, 
@@ -239,7 +243,9 @@ public class GlobalExceptionHandler {
             DataIntegrityViolationException ex, 
             HttpServletRequest request) {
         
-        log.error("Data integrity violation: {}", ex.getMessage());
+        // A mensagem do banco traz o valor repetido, como o e-mail
+        log.error("Data integrity violation on {}: constraint {}", request.getRequestURI(),
+                ex.getCause() instanceof ConstraintViolationException cause ? cause.getConstraintName() : "unknown");
         
         String message = "Data integrity violation";
         
@@ -247,8 +253,6 @@ public class GlobalExceptionHandler {
         if (ex.getMessage() != null) {
             if (ex.getMessage().contains("usuario_email_key")) {
                 message = "Email already exists in the system";
-            } else if (ex.getMessage().contains("usuario_cpf_key")) {
-                message = "CPF already exists in the system";
             } else if (ex.getMessage().contains("uk_inscricao_usuario_curso")) {
                 message = "Matrícula já registrada no sistema.";
             }
@@ -269,7 +273,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorMessage> handleHttpMessageNotReadableException(
             HttpMessageNotReadableException ex, HttpServletRequest request) {
 
-        log.error("Request body is missing or malformed: {}", ex.getMessage());
+        // A mensagem da exceção pode trazer parte do que foi enviado
+        log.warn("Request body is missing or malformed on {}: {}", request.getRequestURI(),
+                ex.getMostSpecificCause().getClass().getSimpleName());
 
         String message = "Corpo da requisição é obrigatório e deve conter JSON válido";
 

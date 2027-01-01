@@ -57,7 +57,6 @@ public class DataSeeder implements CommandLineRunner {
         // Criar usuário admin
         User adminUser = User.builder()
                 .fullName("Administrador do Sistema")
-                .cpf("00000000000")
                 .birthDate(LocalDate.of(1990, 1, 1))
                 .email(adminInitialEmail)
                 .password(passwordEncoder.encode(adminInitialPassword))
@@ -91,7 +90,6 @@ public class DataSeeder implements CommandLineRunner {
 
         User studentUser = User.builder()
                 .fullName("Aluno Teste")
-                .cpf("11111111111")
                 .birthDate(LocalDate.of(2000, 6, 15))
                 .email(TEST_STUDENT_EMAIL)
                 .password(passwordEncoder.encode(TEST_STUDENT_PASSWORD))

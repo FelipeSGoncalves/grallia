@@ -75,7 +75,6 @@ public class CertificateService {
 
         // 5. Capturar dados atuais do enrollment
         String studentName = enrollment.getUser().getFullName();
-        String studentCpf = enrollment.getUser().getCpf();
         String courseName = enrollment.getCourse().getName();
         String workload = enrollment.getCourse().getWorkload().toString();
         Campus campus = enrollment.getCourse().getCampus();
@@ -85,7 +84,6 @@ public class CertificateService {
         // 6. Gerar hash dos dados atuais
         String certificateData = cryptographyService.buildCertificateData(
                 studentName,
-                studentCpf,
                 courseName,
                 workload,
                 campusName,
@@ -109,13 +107,13 @@ public class CertificateService {
             } else {
                 // Hash é diferente - dados mudaram, criar novo registro
                 log.info("Data changed since last certificate. Creating new certificate for enrollment: {}", enrollmentId);
-                certificate = createNewCertificate(enrollment, studentName, studentCpf, courseName,
+                certificate = createNewCertificate(enrollment, studentName, courseName,
                         workload, campusName, completionDate, currentHash);
             }
         } else {
             // 9. Não existe certificado - criar novo
             log.info("No certificate found. Creating new certificate for enrollment: {}", enrollmentId);
-            certificate = createNewCertificate(enrollment, studentName, studentCpf, courseName,
+            certificate = createNewCertificate(enrollment, studentName, courseName,
                     workload, campusName, completionDate, currentHash);
         }
 
@@ -129,7 +127,6 @@ public class CertificateService {
     private Certificate createNewCertificate(
             Enrollment enrollment,
             String studentName,
-            String studentCpf,
             String courseName,
             String workload,
             String campusName,
@@ -144,7 +141,6 @@ public class CertificateService {
                 .enrollmentId(enrollment.getId())
                 .enrollment(enrollment)
                 .studentName(studentName)
-                .studentCpf(studentCpf)
                 .courseName(courseName)
                 .workload(workload)
                 .campusName(campusName)

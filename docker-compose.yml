@@ -27,6 +27,7 @@ services:
       ADMIN_INITIAL_EMAIL: ${ADMIN_INITIAL_EMAIL:-admin@grallia.local}
       ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?defina ADMIN_INITIAL_PASSWORD no .env}
       SEED_TEST_STUDENT: ${SEED_TEST_STUDENT:-false}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
       SERVER_BASE_URL: ${SERVER_PUBLIC_URL:-http://localhost:8080}
@@ -47,7 +48,7 @@ services:
       - keys:/mooc/keys   # par de chaves RSA: perder este volume invalida a verificação dos certificados emitidos
       - ./frontend/public/marca:/mooc/marca:ro
     ports:
-      - "8080:8080"
+      - "${BIND_ADDRESS:-0.0.0.0}:8080:8080"
 
   frontend:
     restart: unless-stopped
@@ -61,7 +62,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "3000:3000"
+      - "${BIND_ADDRESS:-0.0.0.0}:3000:3000"
 
 volumes:
   db-data:

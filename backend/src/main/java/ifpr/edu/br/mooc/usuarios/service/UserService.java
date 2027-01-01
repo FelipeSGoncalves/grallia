@@ -7,7 +7,6 @@ import ifpr.edu.br.mooc.usuarios.User;
 import ifpr.edu.br.mooc.usuarios.UserLookup;
 import ifpr.edu.br.mooc.usuarios.UserRole;
 import ifpr.edu.br.mooc.usuarios.dto.*;
-import ifpr.edu.br.mooc.usuarios.exception.DuplicateCpfException;
 import ifpr.edu.br.mooc.usuarios.exception.DuplicateEmailException;
 import ifpr.edu.br.mooc.usuarios.mapper.UserMapper;
 import ifpr.edu.br.mooc.usuarios.repository.UserRepository;
@@ -33,14 +32,9 @@ public class UserService implements UserLookup {
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
-        log.info("Creating new user with email: {}", request.email());
-
         validateNewUser(request);
 
-        String cleanCpf = request.cpf().replaceAll("[^0-9]", "");
-
         User user = userMapper.toEntity(request);
-        user.setCpf(cleanCpf);
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setUserRole(UserRole.STUDENT);
 
@@ -59,10 +53,7 @@ public class UserService implements UserLookup {
 
         validateUpdateUser(user, request);
 
-        String cleanCpf = request.cpf().replaceAll("[^0-9]", "");
-
         userMapper.updateEntityFromDto(request, user);
-        user.setCpf(cleanCpf);
 
         User updatedUser = userRepository.save(user);
         log.info("User updated successfully with id: {}", updatedUser.getId());
@@ -117,31 +108,16 @@ public class UserService implements UserLookup {
     }
 
     private void validateNewUser(CreateUserRequest request) {
-        // Clean CPF for validation
-        String cleanCpf = request.cpf().replaceAll("[^0-9]", "");
-        
         // Check if email already exists (RF02)
         if (userRepository.existsByEmail(request.email())) {
             throw new DuplicateEmailException();
         }
-        
-        // Check if CPF already exists (RF02)
-        if (userRepository.existsByCpf(cleanCpf)) {
-            throw new DuplicateCpfException();
-        }
     }
 
     private void validateUpdateUser(User user, UpdateUserRequest request) {
-        String cleanCpf = request.cpf().replaceAll("[^0-9]", "");
-
         if (!user.getEmail().equals(request.email())) {
             userRepository.findByEmail(request.email())
                     .ifPresent(existingUser -> { throw new DuplicateEmailException();});
-        }
-
-        if (!user.getCpf().equals(cleanCpf)) {
-            userRepository.findByCpf(cleanCpf)
-                    .ifPresent(existingUser -> {throw new DuplicateCpfException();});
         }
     }
 }

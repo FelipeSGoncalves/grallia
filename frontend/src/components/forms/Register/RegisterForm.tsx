@@ -4,7 +4,6 @@ import { Form, Input, Button, Typography, DatePicker } from "antd";
 import dayjs from "dayjs";
 import {
   UserOutlined,
-  IdcardOutlined,
   MailOutlined,
   LockOutlined,
 } from "@ant-design/icons";
@@ -27,15 +26,11 @@ export default function RegisterForm() {
       <Form form={form} layout="vertical" onFinish={submit} className={styles.form}>
 
 
-        <Form.Item label="Nome completo:" name="fullName" rules={[{ required: true, message: "Digite seu nome completo" }]}>
+        <Form.Item label="Nome completo:" name="fullName" extra="Sai no certificado e não pode ser alterado depois." rules={[{ required: true, message: "Digite seu nome completo" }]}>
           <Input prefix={<UserOutlined />} size="large" placeholder="Seu nome" />
         </Form.Item>
 
-        <Form.Item label="CPF:" name="cpf" rules={[{ required: true, message: "Digite seu CPF" }]}>
-          <Input prefix={<IdcardOutlined />} size="large" maxLength={14} placeholder="000.000.000-00" />
-        </Form.Item>
-
-        <Form.Item label="Data de nascimento:" name="birthDate" rules={[{ required: true, message: "Selecione sua data de nascimento" }]}>
+        <Form.Item label="Data de nascimento:" name="birthDate" extra="É preciso ter 18 anos ou mais." rules={[{ required: true, message: "Selecione sua data de nascimento" }]}>
           <DatePicker format="DD/MM/YYYY" size="large" style={{ width: "100%" }} disabledDate={(d) => d && (d > dayjs() || d < dayjs("1900-01-01"))}
           />
         </Form.Item>

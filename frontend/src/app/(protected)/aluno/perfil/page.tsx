@@ -14,7 +14,7 @@ import {
   Input,
   DatePicker,
 } from "antd";
-import { EditOutlined, UserOutlined, MailOutlined, IdcardOutlined } from "@ant-design/icons";
+import { EditOutlined, MailOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import styles from "./PerfilPage.module.css";
 
@@ -54,18 +54,11 @@ export default function PerfilPage() {
     fetchUserData();
   }, [fetchUserData]);
 
-  // Formatação visual do CPF
-  const formatCPF = (cpf: string) => {
-    return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
-  };
-
   // Abre o modal e preenche o formulário com os dados atuais
   const handleEditClick = () => {
     if (user) {
       form.setFieldsValue({
-        fullName: user.fullName,
         email: user.email,
-        cpf: user.cpf, // O backend aceita com ou sem máscara, mas vamos manter simples
         birthDate: dayjs(user.birthDate),
       });
       setIsModalOpen(true);
@@ -79,9 +72,7 @@ export default function PerfilPage() {
       setSaving(true);
 
       const payload = {
-        fullName: values.fullName,
         email: values.email,
-        cpf: values.cpf.replace(/\D/g, ""), // Remove formatação do CPF antes de enviar
         birthDate: values.birthDate.format("YYYY-MM-DD"),
       };
 
@@ -136,7 +127,6 @@ export default function PerfilPage() {
         >
           <Descriptions.Item label="Nome Completo">{user.fullName}</Descriptions.Item>
           <Descriptions.Item label="Email">{user.email}</Descriptions.Item>
-          <Descriptions.Item label="CPF">{formatCPF(user.cpf)}</Descriptions.Item>
           <Descriptions.Item label="Data de Nascimento">
             {dayjs(user.birthDate).format("DD/MM/YYYY")}
           </Descriptions.Item>
@@ -163,14 +153,6 @@ export default function PerfilPage() {
       >
         <Form form={form} layout="vertical" name="edit_profile_form">
           <Form.Item
-            name="fullName"
-            label="Nome Completo"
-            rules={[{ required: true, message: 'Por favor, insira seu nome.' }]}
-          >
-            <Input prefix={<UserOutlined />} placeholder="Seu nome completo" />
-          </Form.Item>
-
-          <Form.Item
             name="email"
             label="Email"
             rules={[
@@ -179,14 +161,6 @@ export default function PerfilPage() {
             ]}
           >
             <Input prefix={<MailOutlined />} placeholder="seu@email.com" />
-          </Form.Item>
-
-          <Form.Item
-            name="cpf"
-            label="CPF"
-            rules={[{ required: true, message: 'Por favor, insira seu CPF.' }]}
-          >
-            <Input prefix={<IdcardOutlined />} placeholder="000.000.000-00" maxLength={14} />
           </Form.Item>
 
           <Form.Item

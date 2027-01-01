@@ -26,7 +26,6 @@ O esquema é criado e versionado pelo Flyway (`backend/src/main/resources/db/mig
 |---|---|---|---|
 | id | BIGSERIAL | PK | Identificador |
 | nome_completo | VARCHAR(100) | NOT NULL | Nome completo |
-| cpf | VARCHAR(11) | NOT NULL, UNIQUE | CPF, só números |
 | data_nascimento | DATE | NOT NULL | Data de nascimento |
 | email | VARCHAR(70) | NOT NULL, UNIQUE | E-mail de login |
 | senha | VARCHAR(255) | NOT NULL | Hash BCrypt |
@@ -136,7 +135,7 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 |---|---|---|---|
 | id | VARCHAR(36) | PK | Código único do certificado (usado no QR Code) |
 | inscricao_id | BIGINT | FK → inscricao | Aluno e curso |
-| nome_aluno, cpf_aluno, nome_curso, carga_horaria, data_conclusao | | NOT NULL | Dados no momento da emissão |
+| nome_aluno, nome_curso, carga_horaria, data_conclusao | | NOT NULL | Dados no momento da emissão |
 | nome_campus | VARCHAR(255) | NULL | Campus no momento da emissão. Nulo se o curso não tinha campus |
 | hash_documento | VARCHAR(500) | NOT NULL | SHA-256 da string canônica |
 | assinatura_digital | VARCHAR(500) | NOT NULL | Assinatura RSA do hash |
@@ -149,4 +148,4 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 | aprovacao_automatica | BOOLEAN | NOT NULL, DEFAULT FALSE | Aprova as solicitações sem passar pelo administrador |
 | ativada_em / desativada_em | TIMESTAMP | NULL | Última mudança |
 
-As colunas acima já consideram as migrations V1 a V11. A chave pública saiu da tabela na V7 e fica só no servidor. Na dúvida, prevalece o SQL.
+As colunas acima já consideram as migrations V1 a V12. A chave pública saiu da tabela na V7 e fica só no servidor. O CPF saiu na V12. Na dúvida, prevalece o SQL.

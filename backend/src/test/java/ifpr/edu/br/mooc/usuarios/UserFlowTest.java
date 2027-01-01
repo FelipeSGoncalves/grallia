@@ -15,24 +15,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UserFlowTest extends IntegrationTest {
 
     @Test
-    void alunoAtualizaOsPropriosDados() throws Exception {
+    void alunoAtualizaOsPropriosDadosMenosONome() throws Exception {
         User student = createUser(UserRole.STUDENT);
         User other = createUser(UserRole.STUDENT);
         String email = "novo-" + student.getEmail();
 
-        call(HttpMethod.PUT, "/users/me", student, profile("Nome Novo", "390.533.447-05", email))
+        call(HttpMethod.PUT, "/users/me", student, profile("Nome Novo", email))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fullName").value("Nome Novo"))
-                .andExpect(jsonPath("$.cpf").value("39053344705"))
+                .andExpect(jsonPath("$.fullName").value(student.getFullName()))
+                .andExpect(jsonPath("$.cpf").doesNotExist())
                 .andExpect(jsonPath("$.birthDate").value("1999-12-31"))
                 .andExpect(jsonPath("$.email").value(email))
                 .andExpect(jsonPath("$.active").value(true))
                 .andExpect(jsonPath("$.role").value("STUDENT"))
                 .andExpect(jsonPath("$.password").doesNotExist());
 
-        call(HttpMethod.PUT, "/users/me", student, profile("Nome Novo", "39053344705", other.getEmail()))
-                .andExpect(status().isConflict());
-        call(HttpMethod.PUT, "/users/me", other, profile("Outro Nome", "39053344705", other.getEmail()))
+        call(HttpMethod.PUT, "/users/me", student, profile("Nome Novo", other.getEmail()))
                 .andExpect(status().isConflict());
         call(HttpMethod.POST, "/auth/login", null, Map.of("email", email, "password", PASSWORD))
                 .andExpect(status().isOk());
@@ -48,7 +46,6 @@ class UserFlowTest extends IntegrationTest {
         call(HttpMethod.GET, "/users?email=" + student.getEmail().toUpperCase(), admin, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.conteudo[*].id", contains(student.getId().intValue())))
-                .andExpect(jsonPath("$.conteudo[0].cpf").value(student.getCpf()))
                 .andExpect(jsonPath("$.conteudo[0].fullName").value(student.getFullName()));
         call(HttpMethod.GET, "/users?active=false&email=" + student.getEmail(), admin, null)
                 .andExpect(jsonPath("$.conteudo", empty()));
@@ -66,7 +63,7 @@ class UserFlowTest extends IntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
-    private Map<String, Object> profile(String name, String cpf, String email) {
-        return Map.of("fullName", name, "cpf", cpf, "birthDate", "1999-12-31", "email", email);
+    private Map<String, Object> profile(String name, String email) {
+        return Map.of("fullName", name, "birthDate", "1999-12-31", "email", email);
     }
 }

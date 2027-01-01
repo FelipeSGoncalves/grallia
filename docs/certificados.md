@@ -14,9 +14,9 @@ O certificado precisa provar duas coisas: que foi emitido pela plataforma (**aut
 2. A solicitação é aprovada automaticamente ou por um administrador, conforme a configuração (RF14 e RF17).
 3. O backend monta a **string canônica**, juntando os dados com `|` em ordem fixa:
    ```
-   nome_aluno|cpf|nome_curso|carga_horaria|nome_campus|data_conclusao
+   nome_aluno||nome_curso|carga_horaria|nome_campus|data_conclusao
    ```
-   Sem campus, a posição dele fica vazia (`...|40||22/12/2026`).
+   A segunda posição fica vazia: ela guardava o CPF, que saiu dos certificados em 2027. Os PDFs antigos continuam válidos. Sem campus, a posição dele fica vazia (`...|40||22/12/2026`).
 4. Calcula o **SHA-256** dessa string (resultado em Base64).
 5. **Assina** o hash com a chave privada (`SHA256withRSA`).
 6. Grava os dados, o hash e a assinatura na tabela `certificado`, com um código único (UUID).
@@ -24,14 +24,14 @@ O certificado precisa provar duas coisas: que foi emitido pela plataforma (**aut
 
 ## O que vai no PDF
 
-**Visível na página:** nome do aluno, CPF, curso, carga horária, data de conclusão, campus (se o curso tiver) e um **QR Code** que leva à página de verificação com o código do certificado.
+**Visível na página:** nome do aluno, curso, carga horária, data de conclusão, campus (se o curso tiver) e um **QR Code** que leva à página de verificação com o código do certificado.
 
 **Metadados do documento:** gravados no dicionário *Info* do PDF, em campos personalizados (`PdfDocumentInfo.setMoreInfo`). Eles não aparecem na página, mas podem ser vistos em *Propriedades do documento* do leitor de PDF:
 
 | Chave | Conteúdo |
 |---|---|
 | CertificateId | Código único |
-| StudentName, StudentCpf | Aluno |
+| StudentName | Aluno. Os PDFs antigos também têm `StudentCpf` |
 | CourseName, Workload, CampusName | Curso. `CampusName` só existe se o curso tiver campus |
 | CompletionDate | Data de conclusão |
 | Algorithm | `SHA256withRSA` |

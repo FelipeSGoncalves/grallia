@@ -6,7 +6,7 @@ O nome vem da gralha-azul, ave símbolo do Paraná. O projeto nasceu como MOOC I
 
 ## Funcionalidades
 
-- Cadastro e login de alunos (validação de CPF, senha com BCrypt, autenticação JWT)
+- Cadastro e login de alunos (só maiores de 18 anos, senha com BCrypt, autenticação JWT)
 - Recuperação de senha por e-mail (Gmail com senha de app ou outro servidor SMTP)
 - Catálogo público de cursos com busca e filtros por área, campus e carga horária
 - Player de aulas (vídeos do YouTube) com progresso salvo automaticamente: a aula conta como concluída ao assistir 80% do vídeo

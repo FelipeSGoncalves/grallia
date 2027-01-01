@@ -82,7 +82,6 @@ export default function ValidarCertificadoPorLink() {
              <Card title="Detalhes do Registro" bordered={false}>
                 <Descriptions bordered column={{ xs: 1, sm: 1, md: 2 }} layout="vertical">
                   <Descriptions.Item label="Aluno">{result.studentName}</Descriptions.Item>
-                  <Descriptions.Item label="CPF">{result.studentCpf}</Descriptions.Item>
                   <Descriptions.Item label="Curso">{result.courseName}</Descriptions.Item>
                   <Descriptions.Item label="Carga Horária">{result.workload} horas</Descriptions.Item>
                   {result.campusName && <Descriptions.Item label="Campus">{result.campusName}</Descriptions.Item>}

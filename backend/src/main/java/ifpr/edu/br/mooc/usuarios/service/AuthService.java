@@ -10,11 +10,14 @@ import ifpr.edu.br.mooc.usuarios.mapper.UserMapper;
 import ifpr.edu.br.mooc.usuarios.repository.UserRepository;
 import ifpr.edu.br.mooc.usuarios.security.JwtUtils;
 import ifpr.edu.br.mooc.usuarios.security.LoginAttemptService;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -26,23 +29,29 @@ public class AuthService {
     private final JwtUtils jwtUtils;
     private final UserMapper userMapper;
     private final LoginAttemptService loginAttemptService;
+    private String unknownUserHash;
+
+    @PostConstruct
+    void prepareUnknownUserHash() {
+        unknownUserHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    }
 
     @Transactional(readOnly = true)
     public LoginResponse authenticate(LoginRequest request, String clientIp) {
-        log.info("Authenticating user with email: {}", request.email());
-
         loginAttemptService.registerAttempt(request.email(), clientIp);
 
         // Find user by email (only during login)
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> {
-                    log.warn("Authentication failed: User not found with email: {}", request.email());
+                    // Gasta o mesmo tempo de uma senha errada, para a demora não revelar quem tem conta
+                    passwordEncoder.matches(request.password(), unknownUserHash);
+                    log.warn("Authentication failed: unknown account");
                     return new InvalidCredentialsException();
                 });
 
         // Verify password
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            log.warn("Authentication failed: Invalid password for email: {}", request.email());
+            log.warn("Authentication failed: invalid password for user id: {}", user.getId());
             throw new InvalidCredentialsException();
         }
 
@@ -50,8 +59,8 @@ public class AuthService {
 
         // Check if user is active
         if (!user.getActive()) {
-            log.warn("Authentication failed: User is not active: {}", request.email());
-            throw new UserNotActiveException(request.email());
+            log.warn("Authentication failed: inactive user id: {}", user.getId());
+            throw new UserNotActiveException();
         }
 
         // Generate JWT token with user information

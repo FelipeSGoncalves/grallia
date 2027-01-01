@@ -5,7 +5,6 @@ import type { UserRole } from "./authService";
  * @typedef {Object} UserDetails
  * @property {number} id
  * @property {string} fullName
- * @property {string} cpf
  * @property {string} birthDate
  * @property {string} email
  * @property {boolean} active
@@ -18,7 +17,6 @@ import type { UserRole } from "./authService";
 export interface UserDetails {
   id: number;
   fullName: string;
-  cpf: string;
   birthDate: string; // Formato ISO: YYYY-MM-DD
   email: string;
   active: boolean;
@@ -27,8 +25,6 @@ export interface UserDetails {
 }
 
 export interface UpdateUserPayload {
-  fullName: string;
-  cpf: string;
   birthDate: string;
   email: string;
 }

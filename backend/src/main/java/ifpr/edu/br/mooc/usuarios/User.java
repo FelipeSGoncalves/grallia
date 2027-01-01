@@ -28,9 +28,6 @@ public class User {
     @Column(name = "nome_completo", nullable = false)
     private String fullName;
 
-    @Column(name = "cpf", nullable = false, unique = true, length = 11)
-    private String cpf;
-
     @Column(name = "data_nascimento", nullable = false)
     private LocalDate birthDate;
 

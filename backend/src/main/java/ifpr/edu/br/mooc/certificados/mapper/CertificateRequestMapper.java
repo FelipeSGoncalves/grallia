@@ -13,7 +13,6 @@ public interface CertificateRequestMapper {
     @Mapping(target = "statusDescription", expression = "java(certificateRequest.getStatus().getDescription())")
     @Mapping(target = "student.id", source = "enrollment.user.id")
     @Mapping(target = "student.fullName", source = "enrollment.user.fullName")
-    @Mapping(target = "student.cpf", source = "enrollment.user.cpf")
     @Mapping(target = "student.email", source = "enrollment.user.email")
     @Mapping(target = "course.id", source = "enrollment.course.id")
     @Mapping(target = "course.name", source = "enrollment.course.name")

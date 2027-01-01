@@ -104,10 +104,9 @@ public class PdfGeneratorService {
             // ===== TEXTO PRINCIPAL =====
             // Construir o texto com os dados do certificado
             String mainText = String.format(
-                    "%s, CPF %s CONCLUIU O CURSO %s, " +
+                    "%s CONCLUIU O CURSO %s, " +
                             "%sCOM CARGA HORÁRIA DE %s HORAS NA DATA DE %s.",
                     certificate.getStudentName().toUpperCase(),
-                    formatCpf(certificate.getStudentCpf()),
                     certificate.getCourseName().toUpperCase(),
                     campusText(certificate.getCampusName()),
                     certificate.getWorkload(),
@@ -197,7 +196,6 @@ public class PdfGeneratorService {
         Map<String, String> customMetadata = new HashMap<>();
         customMetadata.put("CertificateId", certificate.getId().toString());
         customMetadata.put("StudentName", certificate.getStudentName());
-        customMetadata.put("StudentCpf", certificate.getStudentCpf());
         customMetadata.put("CourseName", certificate.getCourseName());
         customMetadata.put("Workload", certificate.getWorkload());
         if (certificate.getCampusName() != null) {
@@ -212,20 +210,5 @@ public class PdfGeneratorService {
         for (Map.Entry<String, String> entry : customMetadata.entrySet()) {
             info.setMoreInfo(entry.getKey(), entry.getValue());
         }
-    }
-
-    /**
-     * Formata CPF para exibição (XXX.XXX.XXX-XX)
-     */
-    private String formatCpf(String cpf) {
-        if (cpf == null || cpf.length() != 11) {
-            return cpf;
-        }
-        return String.format("%s.%s.%s-%s",
-                cpf.substring(0, 3),
-                cpf.substring(3, 6),
-                cpf.substring(6, 9),
-                cpf.substring(9, 11)
-        );
     }
 }

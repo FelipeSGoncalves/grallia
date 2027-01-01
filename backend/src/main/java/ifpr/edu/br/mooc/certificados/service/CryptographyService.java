@@ -171,7 +171,20 @@ public class CryptographyService {
      */
     public String buildCertificateData(
             String studentName,
-            String studentCpf,
+            String courseName,
+            String workload,
+            String campusName,
+            String completionDate
+    ) {
+        return buildCertificateData(studentName, null, courseName, workload, campusName, completionDate);
+    }
+
+    /**
+     * Os certificados emitidos até 2026 têm o CPF na segunda posição. Nos novos, ela fica vazia
+     */
+    public String buildCertificateData(
+            String studentName,
+            String legacyCpf,
             String courseName,
             String workload,
             String campusName,
@@ -179,7 +192,7 @@ public class CryptographyService {
     ) {
         return String.join("|",
                 studentName,
-                studentCpf,
+                legacyCpf != null ? legacyCpf : "",
                 courseName,
                 workload,
                 campusName != null ? campusName : "",

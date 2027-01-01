@@ -46,7 +46,6 @@ public class CertificateValidationService {
         log.info("Certificate found and validated: {}", certificateCode);
         return CertificateValidationResponseDto.valid(
                 certificate.getStudentName(),
-                certificate.getStudentCpf(),
                 certificate.getCourseName(),
                 certificate.getWorkload(),
                 certificate.getCampusName(),
@@ -86,7 +85,8 @@ public class CertificateValidationService {
 
             // Extrair dados dos metadados customizados
             String studentName = info.getMoreInfo("StudentName");
-            String studentCpf = info.getMoreInfo("StudentCpf");
+            // Só existe nos certificados antigos
+            String legacyCpf = info.getMoreInfo("StudentCpf");
             String courseName = info.getMoreInfo("CourseName");
             String workload = info.getMoreInfo("Workload");
             String campusName = info.getMoreInfo("CampusName");
@@ -98,7 +98,7 @@ public class CertificateValidationService {
             pdfDocument.close();
 
             // Validar se todos os metadados necessários existem (o campus é opcional)
-            if (studentName == null || studentCpf == null || courseName == null || 
+            if (studentName == null || courseName == null || 
                 workload == null || completionDate == null ||
                 extractedHash == null || signature == null) {
                 
@@ -120,7 +120,7 @@ public class CertificateValidationService {
             // PASSO 1: Recalcular hash dos dados extraídos
             String certificateData = cryptographyService.buildCertificateData(
                     studentName,
-                    studentCpf,
+                    legacyCpf,
                     courseName,
                     workload,
                     campusName,
@@ -174,7 +174,6 @@ public class CertificateValidationService {
 
             return CertificateValidationResponseDto.valid(
                     studentName,
-                    studentCpf,
                     courseName,
                     workload,
                     campusName,

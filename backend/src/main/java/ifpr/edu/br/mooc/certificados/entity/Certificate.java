@@ -33,9 +33,6 @@ public class Certificate {
     @Column(name = "nome_aluno", nullable = false)
     private String studentName;
 
-    @Column(name = "cpf_aluno", nullable = false, length = 11)
-    private String studentCpf;
-
     @Column(name = "nome_curso", nullable = false)
     private String courseName;
 
