@@ -14,7 +14,7 @@ interface DecodedToken {
   exp: number;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const token = request.cookies.get("jwt_token")?.value;
   const { pathname } = request.nextUrl;
 
@@ -72,7 +72,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Aplica o middleware a todas as rotas, exceto arquivos estáticos e de API
+    // Aplica o proxy a todas as rotas, exceto arquivos estáticos e de API
     "/((?!api|_next/static|_next/image|favicon.ico).*)",
   ],
 };
