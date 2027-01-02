@@ -105,11 +105,11 @@ public class PdfGeneratorService {
             // Construir o texto com os dados do certificado
             String mainText = String.format(
                     "%s CONCLUIU O CURSO %s, " +
-                            "%sCOM CARGA HORÁRIA DE %s HORAS NA DATA DE %s.",
+                            "%sCOM CARGA HORÁRIA DE %s NA DATA DE %s.",
                     certificate.getStudentName().toUpperCase(),
                     certificate.getCourseName().toUpperCase(),
                     campusText(certificate.getCampusName()),
-                    certificate.getWorkload(),
+                    workloadText(certificate.getWorkload()),
                     certificate.getCompletionDate().format(DATE_FORMATTER)
             );
 
@@ -171,6 +171,10 @@ public class PdfGeneratorService {
         document.add(new Image(ImageDataFactory.create(Files.readAllBytes(symbolPath)))
                 .scaleToFit(SYMBOL_SIZE, SYMBOL_SIZE)
                 .setFixedPosition((PAGE_WIDTH - SYMBOL_SIZE) / 2, 480));
+    }
+
+    private String workloadText(String workload) {
+        return workload + ("1".equals(workload) ? " HORA" : " HORAS");
     }
 
     private String campusText(String campusName) {

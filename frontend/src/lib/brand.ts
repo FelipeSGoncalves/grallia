@@ -5,5 +5,4 @@ export const brand = {
   description: process.env.NEXT_PUBLIC_BRAND_DESCRIPTION || "Plataforma de cursos online gratuitos",
   sourceUrl: process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/FelipeSGoncalves/grallia",
   symbol: "/marca/simbolo.png",
-  defaultCover: "/marca/capa-padrao.jpg",
 };

@@ -2,6 +2,7 @@ import { CheckCircleFilled, ClockCircleOutlined } from "@ant-design/icons";
 import Link from "next/link";
 
 import { getAreaStyle } from "@/lib/areas";
+import { formatHours } from "@/lib/formatHours";
 
 import CourseCover from "./CourseCover";
 import styles from "./CourseCard.module.css";
@@ -33,7 +34,7 @@ export default function CourseCard({ course, href, concluido, tag }: CourseCardP
         </span>
         <h3 className={styles.name} title={course.nome}>{course.nome}</h3>
         <div className={styles.footer}>
-          <span><ClockCircleOutlined /> {course.cargaHoraria} horas</span>
+          <span><ClockCircleOutlined /> {formatHours(course.cargaHoraria)}</span>
           {tag}
           {concluido !== undefined && (
             concluido

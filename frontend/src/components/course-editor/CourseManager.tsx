@@ -8,7 +8,6 @@ import {
   EditOutlined, PlusOutlined, EyeOutlined, EyeInvisibleOutlined, DeleteOutlined, MenuOutlined
 } from "@ant-design/icons";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { deleteLesson } from "@/services/lessonService";
 import styles from "./CourseManager.module.css";
@@ -21,7 +20,8 @@ import { CSS } from '@dnd-kit/utilities';
 
 import { getCourseDetails, CourseDetails, LessonSummary, patchCourseVisibility } from "@/services/courseService";
 import { apiRequest, errorMessage } from "@/services/api";
-import { brand } from "@/lib/brand";
+import { formatHours } from "@/lib/formatHours";
+import CourseCover from "@/components/course/CourseCover";
 import { courseStatusTag } from "@/lib/courseStatus";
 
 const { Title, Paragraph, Text } = Typography;
@@ -185,19 +185,12 @@ export default function CourseManager({ area }: EditorProps) {
           </div>
           <Paragraph className={styles.description}>{course.descricao}</Paragraph>
           <Text strong>Professor:</Text> <Text>{course.nomeProfessor}</Text><br/>
-          <Text strong>Carga Horária:</Text> <Text>{course.cargaHoraria} horas</Text><br/>
+          <Text strong>Carga Horária:</Text> <Text>{formatHours(course.cargaHoraria)}</Text><br/>
           <Text strong>Área:</Text> <Text>{course.areaConhecimento.nome}</Text>
         </Col>
 
         <Col xs={24} lg={8}>
-          <Image
-            src={course.miniatura || brand.defaultCover}
-            alt={`Thumbnail do curso ${course.nome}`}
-            width={350}
-            height={200}
-            className={styles.thumbnail}
-            priority
-          />
+          <CourseCover course={course} className={styles.thumbnail} />
           <Space className={styles.adminActions}>
             {!readOnly && <Link href={`${area}/cursos/${course.id}/editar`}>
               <Button type="primary" icon={<EditOutlined />}>Editar Curso</Button>

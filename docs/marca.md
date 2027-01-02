@@ -8,7 +8,6 @@ A marca fica nestes pontos:
 |---|---|
 | Nome e descrição | `BRAND_NAME` e `BRAND_DESCRIPTION`, no `.env` da raiz |
 | Símbolo (site, ícone da aba e certificado) | `frontend/public/marca/simbolo.png`, quadrado, de preferência com 512 × 512 px |
-| Imagem dos cursos sem foto, na lista de certificados e na edição do curso | `frontend/public/marca/capa-padrao.jpg`, 1280 × 720 px |
 | Cor e ícone da capa dos cursos sem foto, por área | `frontend/src/lib/areas.tsx` e as variáveis `--area-*` |
 | Cores, cantos e sombras do site | `frontend/src/app/variaveis.css` |
 | Moldura do certificado | `backend/src/main/resources/templates/certificado-template.pdf` |

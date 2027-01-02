@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +33,12 @@ class OptionalCampusTest extends IntegrationTest {
         assertTrue(course(admin, courseId).path("campus").isNull());
         assertTrue(listed("/courses?size=100", courseId).path("campus").isNull());
         assertTrue(listed("/courses?size=100&sortBy=popularity", courseId).path("campus").isNull());
+    }
+
+    @Test
+    void cursosDeExemploNaoTemCampus() {
+        assertEquals(List.of(), jdbc.queryForList(
+                "SELECT nome FROM curso WHERE nome LIKE '%: aula de exemplo' AND campus_id IS NOT NULL", String.class));
     }
 
     @Test

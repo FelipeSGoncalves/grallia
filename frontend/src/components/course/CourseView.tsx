@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import type { CourseDetails, LessonSummary } from "@/services/courseService";
 import { formatDuration } from "@/lib/formatDuration";
+import { formatHours } from "@/lib/formatHours";
 
 import CourseCover from "./CourseCover";
 import styles from "./CourseView.module.css";
@@ -23,7 +24,7 @@ type CourseViewProps = {
 export default function CourseView({ course, catalogPath, actions, progress, lessonHref }: CourseViewProps) {
   const facts = [
     ["Professor", course.nomeProfessor],
-    ["Carga horária", `${course.cargaHoraria} horas`],
+    ["Carga horária", formatHours(course.cargaHoraria)],
     ["Área", course.areaConhecimento.nome],
     ["Campus", course.campus?.nome],
   ].filter(([, value]) => value);
