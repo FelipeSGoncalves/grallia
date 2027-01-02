@@ -8,6 +8,7 @@ import ifpr.edu.br.mooc.usuarios.repository.UserRepository;
 import ifpr.edu.br.mooc.usuarios.security.AuthCookieService;
 import ifpr.edu.br.mooc.usuarios.security.JwtUtils;
 import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -73,6 +74,14 @@ public abstract class IntegrationTest {
         registry.add("jwt.secret", () -> "c2VncmVkby1kZS10ZXN0ZS1jb20tbWFpcy1kZS0zMi1ieXRlcw==");
         registry.add("crypto.keys.storage-path", () -> dir.resolve("keys").toString());
         registry.add("file.storage.base-path", () -> dir.resolve("uploads").toString());
+    }
+
+    /**
+     * Os campi de exemplo nascem ocultos, e um curso só aceita campus visível.
+     */
+    @BeforeEach
+    void showCampuses() {
+        jdbc.update("UPDATE campus SET visivel = TRUE");
     }
 
     protected User createUser(UserRole role) {
