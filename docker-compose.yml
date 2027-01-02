@@ -29,6 +29,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      TZ: America/Sao_Paulo   # sem isto, quem conclui um curso à noite recebe o certificado com a data do dia seguinte
       DB_URL: jdbc:postgresql://db:5432/mooc
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD}

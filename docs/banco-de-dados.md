@@ -155,4 +155,4 @@ Se a aula não tem `duracao_segundos`, o servidor usa a duração informada pelo
 | aprovacao_automatica | BOOLEAN | NOT NULL, DEFAULT FALSE | Aprova as solicitações sem passar pelo administrador |
 | ativada_em / desativada_em | TIMESTAMP | NULL | Última mudança |
 
-As colunas acima já consideram as migrations V1 a V17. Desde a V14, excluir um usuário apaga também as inscrições, o progresso, as solicitações e os certificados dele. A chave pública saiu da tabela na V7 e fica só no servidor. O CPF saiu na V12. Na dúvida, prevalece o SQL.
+As colunas acima já consideram as migrations V1 a V18. Desde a V14, excluir um usuário apaga também as inscrições, o progresso, as solicitações e os certificados dele. A chave pública saiu da tabela na V7 e fica só no servidor. O CPF saiu na V12. Na dúvida, prevalece o SQL.

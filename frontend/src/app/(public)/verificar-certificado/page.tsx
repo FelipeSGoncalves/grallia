@@ -7,6 +7,7 @@ import { useState } from "react";
 import dayjs from "dayjs";
 import styles from "./page.module.css";
 
+import { formatHours } from "@/lib/formatHours";
 import { validateCertificateByPdf, validateCertificateByCode, ValidationResponse } from "@/services/certificateService";
 import { ApiError } from "@/services/api";
 
@@ -104,7 +105,7 @@ export default function VerificarCertificado() {
         <Descriptions bordered column={1}>
           <Descriptions.Item label="Aluno">{validationResult.studentName}</Descriptions.Item>
           <Descriptions.Item label="Curso">{validationResult.courseName}</Descriptions.Item>
-          <Descriptions.Item label="Carga Horária">{validationResult.workload} horas</Descriptions.Item>
+          <Descriptions.Item label="Carga Horária">{formatHours(validationResult.workload)}</Descriptions.Item>
           {validationResult.campusName && <Descriptions.Item label="Campus">{validationResult.campusName}</Descriptions.Item>}
           <Descriptions.Item label="Data de Conclusão">
             {dayjs(validationResult.completionDate).format("DD/MM/YYYY")}

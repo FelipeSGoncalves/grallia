@@ -9,6 +9,7 @@ import dayjs from "dayjs";
 
 // Reutilizando estilos e tipos
 import styles from "../page.module.css"; // Importa o CSS da página pai
+import { formatHours } from "@/lib/formatHours";
 import { validateCertificateByLink, ValidationResponse } from "@/services/certificateService";
 import { ApiError } from "@/services/api";
 
@@ -83,7 +84,7 @@ export default function ValidarCertificadoPorLink() {
                 <Descriptions bordered column={{ xs: 1, sm: 1, md: 2 }} layout="vertical">
                   <Descriptions.Item label="Aluno">{result.studentName}</Descriptions.Item>
                   <Descriptions.Item label="Curso">{result.courseName}</Descriptions.Item>
-                  <Descriptions.Item label="Carga Horária">{result.workload} horas</Descriptions.Item>
+                  <Descriptions.Item label="Carga Horária">{formatHours(result.workload)}</Descriptions.Item>
                   {result.campusName && <Descriptions.Item label="Campus">{result.campusName}</Descriptions.Item>}
                   <Descriptions.Item label="Conclusão">
                     {dayjs(result.completionDate).format("DD/MM/YYYY")}

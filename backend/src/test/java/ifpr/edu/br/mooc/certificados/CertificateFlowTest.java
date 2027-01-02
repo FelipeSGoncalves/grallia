@@ -167,7 +167,7 @@ class CertificateFlowTest extends IntegrationTest {
 
     @Test
     void certificadoSemCampusPassaNasDuasVerificacoes() throws Exception {
-        jdbc.update("UPDATE curso SET campus_id = NULL WHERE id = (SELECT curso_id FROM inscricao WHERE id = ?)",
+        jdbc.update("UPDATE curso SET campus_id = NULL, carga_horaria = 1 WHERE id = (SELECT curso_id FROM inscricao WHERE id = ?)",
                 enrollmentId);
         completeLesson(student, enrollmentId, lessonId);
         updateRequest("aprovado", null);
@@ -177,6 +177,7 @@ class CertificateFlowTest extends IntegrationTest {
         try (PdfDocument document = new PdfDocument(new PdfReader(new ByteArrayInputStream(pdf)))) {
             String text = PdfTextExtractor.getTextFromPage(document.getFirstPage());
             assertFalse(text.contains("CAMPUS"), text);
+            assertTrue(text.replaceAll("\\s+", " ").contains("DE 1 HORA NA DATA"), text);
             assertFalse(text.toLowerCase().contains("null"), text);
         }
         validatePdf(pdf).andExpect(jsonPath("$.isValid").value(true)).andExpect(jsonPath("$.campusName").doesNotExist());

@@ -12,14 +12,14 @@ import {
   Input, 
 } from "antd";
 import { DownloadOutlined } from "@ant-design/icons";
-import Image from "next/image";
 import styles from "./CertificadosPage.module.css";
 
 // Atualizamos a importação para usar a nova função e tipo
 import { getCoursesWithCertificateStatus, CompletedCourse } from "@/services/enrollmentService";
 import { generateCertificate } from "@/services/certificateService";
 import { ApiError } from "@/services/api";
-import { brand } from "@/lib/brand";
+import { formatHours } from "@/lib/formatHours";
+import CourseCover from "@/components/course/CourseCover";
 
 const { Title } = Typography;
 const { Search } = Input;
@@ -103,19 +103,15 @@ export default function CertificadosPage() {
             <Card
               className={styles.certificateCard}
               cover={
-                <Image
-                  alt={course.nome}
-                  // Atenção: Usando 'minuatura' conforme vem do backend (typo)
-                  src={course.minuatura || brand.defaultCover}
-                  width={300}
-                  height={170}
-                  style={{ objectFit: "cover" }}
+                // O backend envia a capa como "minuatura"
+                <CourseCover
+                  course={{ id: course.cursoId, miniatura: course.minuatura, areaConhecimento: course.areaConhecimento }}
                 />
               }
             >
               <Card.Meta 
                 title={course.nome}
-                description={`${course.cargaHoraria} horas • Concluído`}
+                description={`${formatHours(course.cargaHoraria)} • Concluído`}
               />
               <Button
                 type="primary"
